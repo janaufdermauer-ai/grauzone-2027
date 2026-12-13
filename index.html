@@ -282,6 +282,11 @@
       border-radius: 999px;
       letter-spacing: 0.02em;
     }
+    .stress-low {
+      background: rgba(16, 185, 129, 0.22);
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+    }
     .stress-mod {
       background: rgba(245, 158, 11, 0.22);
       border: 1px solid rgba(245, 158, 11, 0.5);
@@ -838,6 +843,7 @@
           if (leaveForStartB < aEnd) {
             const pairKey = `${a.id}|${b.id}`;
             const netWatchA = Math.max(0, leaveForStartB - aStart);
+            const missedA = Math.max(0, aEnd - leaveForStartB);
             const canAbortSensibly = netWatchA >= 20;
 
             let stressLevel = 'MOD';
@@ -846,6 +852,9 @@
             if (!canAbortSensibly) {
               stressLevel = 'IMPOSSIBLE';
               stressLabel = '⛔ Direkter Clash';
+            } else if (missedA <= 15 && netWatchA >= 40) {
+              stressLevel = 'LOW';
+              stressLabel = '🟢 Wenig Stress';
             } else if (
               netWatchA < 35 ||
               ((transfer.lockerMins > 0 || transfer.hangMins > 0) && netWatchA < 42)
@@ -857,6 +866,7 @@
             clashes.push({
               a, b, transfer, pairKey,
               netWatchA,
+              missedA,
               canAbortSensibly,
               stressLevel,
               stressLabel,
@@ -913,7 +923,9 @@
 
         const stressClass = c.stressLevel === 'IMPOSSIBLE'
           ? 'stress-impossible'
-          : (c.stressLevel === 'HIGH' ? 'stress-high' : 'stress-mod');
+          : (c.stressLevel === 'HIGH'
+              ? 'stress-high'
+              : (c.stressLevel === 'LOW' ? 'stress-low' : 'stress-mod'));
 
         let abortSectionHtml = '';
         if (c.canAbortSensibly) {
