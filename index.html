@@ -845,6 +845,7 @@
             const netWatchA = Math.max(0, leaveForStartB - aStart);
             const missedA = Math.max(0, aEnd - leaveForStartB);
             const canAbortSensibly = netWatchA >= 20;
+            const hasExtraLogistics = transfer.lockerMins > 0 || transfer.hangMins > 0;
 
             let stressLevel = 'MOD';
             let stressLabel = '🟡 Moderater Stress';
@@ -852,12 +853,12 @@
             if (!canAbortSensibly) {
               stressLevel = 'IMPOSSIBLE';
               stressLabel = '⛔ Direkter Clash';
-            } else if (missedA <= 15 && netWatchA >= 40) {
+            } else if (missedA <= 10 && netWatchA >= 25) {
               stressLevel = 'LOW';
               stressLabel = '🟢 Wenig Stress';
             } else if (
-              netWatchA < 35 ||
-              ((transfer.lockerMins > 0 || transfer.hangMins > 0) && netWatchA < 42)
+              netWatchA < 30 ||
+              (hasExtraLogistics && netWatchA < 35)
             ) {
               stressLevel = 'HIGH';
               stressLabel = '🔴 Hoher Stress';
