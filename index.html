@@ -210,6 +210,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      flex-wrap: wrap;
     }
 
     .card-header {
@@ -239,6 +240,7 @@
     .badge-new { background: var(--accent); color: #fff; }
     .badge-diy { background: #3f3f46; color: #f4f4f5; }
     .badge-here { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); }
+    .badge-nojacket { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.45); }
     .badge-walk { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
     .slot-info {
       font-size: 0.88rem;
@@ -487,7 +489,7 @@
       <img id="playerArt" class="player-art" src="" alt="" />
       <div class="player-text">
         <div class="player-track" id="playerTrack">Lädt Hörprobe...</div>
-        <div class="player-sub" id="playerSub">30s Preview</div>
+        <div class="playerSub" id="playerSub">30s Preview</div>
       </div>
     </div>
     <button class="btn btn-play playing" onclick="stopAudio()">■ Stop</button>
@@ -510,6 +512,24 @@
 
   <script>
     const STORAGE_KEY = 'grauzone_2027_state_v1';
+
+    // Venue-Logistik: Paard = Basis & Schließfächer, Koorenhuis = gegenüber (ohne Jacke, 5 Min. Fußweg),
+    // Grey Space / GR8 / Lutheran Church / Zwarte Ruiter = man braucht immer eine Jacke (+2 Min. weghängen bei Ankunft)
+    const VENUE_META = {
+      'paard-main':    { complex: 'paard', needsJacket: false, hasLockers: true },
+      'paard-small':   { complex: 'paard', needsJacket: false, hasLockers: true },
+      'paardcafe':     { complex: 'paard', needsJacket: false, hasLockers: true },
+      'koorenhuis':    { complex: 'koorenhuis', needsJacket: false, hasLockers: false },
+      'grey-space':    { complex: 'grey-space', needsJacket: true, hasLockers: false },
+      'gr8':           { complex: 'gr8', needsJacket: true, hasLockers: false },
+      'lutherse':      { complex: 'lutherse', needsJacket: true, hasLockers: false },
+      'zwarte-ruiter': { complex: 'zwarte-ruiter', needsJacket: true, hasLockers: false }
+    };
+
+    const BASE_ARRIVE_MINS = 10; // Pauschal 10 Min. vor Konzertbeginn vor Ort sein
+    const LOCKER_MINS = 5;       // 5 Min. extra für Schließfach im Paard (Jacke holen / abgeben)
+    const JACKET_HANG_MINS = 2;  // 2 Min. extra fürs Jacke-Weghängen bei Ankunft in Außen-Venues
+
     let data = null;
     let currentTab = 'discover';
     let dayFilter = 'ALL';
@@ -601,10 +621,79 @@
       return map[`${v1}|${v2}`] ?? map[`${v2}|${v1}`] ?? 6;
     }
 
-    function isSameComplex(v1, v2) {
-      if (!v1 || !v2) return false;
-      if (v1 === v2) return true;
-      return v1.startsWith('paard') && v2.startsWith('paard');
+    // Einheitliche Formel: 10 Min. vor Start + Fußweg + ggf. 5 Min. Schließfach + ggf. 2 Min. Jacke weghängen
+    function getTransferDetails(fromId, toId) {
+      const fromMeta = VENUE_META[fromId] || { complex: fromId, needsJacket: true };
+      const toMeta = VENUE_META[toId] || { complex: toId, needsJacket: true };
+      const walk = walkTime(fromId, toId);
+      const arriveBuffer = BASE_ARRIVE_MINS;
+
+      // 1. Gleiche Venue / gleicher Komplex (z. B. innerhalb Paard)
+      if (fromMeta.complex === toMeta.complex) {
+        return {
+          sameComplex: true,
+          walk,
+          lockerMins: 0,
+          hangMins: 0,
+          arriveBuffer,
+          totalLead: walk + arriveBuffer,
+          detailLine: `Gleiche Location · <strong>${arriveBuffer} Min.</strong> vor Start vor Ort`
+        };
+      }
+
+      // 2. Paard <-> Koorenhuis (ohne Jacke, 5 Min. Fußweg)
+      if (!fromMeta.needsJacket && !toMeta.needsJacket) {
+        return {
+          sameComplex: false,
+          noJacketCross: true,
+          walk,
+          lockerMins: 0,
+          hangMins: 0,
+          arriveBuffer,
+          totalLead: walk + arriveBuffer,
+          detailLine: `Ohne Jacke · <strong>${walk} Min.</strong> Fußweg + <strong>${arriveBuffer} Min.</strong> vor Start`
+        };
+      }
+
+      // 3. Von Paard/Koorenhuis zu Außen-Venue (5m Schließfach + Fußweg + 2m Jacke weghängen + 10m vor Start)
+      if (!fromMeta.needsJacket && toMeta.needsJacket) {
+        return {
+          sameComplex: false,
+          needsLockerPickup: true,
+          walk,
+          lockerMins: LOCKER_MINS,
+          hangMins: JACKET_HANG_MINS,
+          arriveBuffer,
+          totalLead: LOCKER_MINS + walk + JACKET_HANG_MINS + arriveBuffer,
+          detailLine: `🔐 <strong>${LOCKER_MINS} Min.</strong> Schließfach + <strong>${walk} Min.</strong> Weg + 🧥 <strong>${JACKET_HANG_MINS} Min.</strong> Jacke weghängen + <strong>${arriveBuffer} Min.</strong> vor Start`
+        };
+      }
+
+      // 4. Von Außen-Venue zu Außen-Venue (Fußweg + 2m Jacke weghängen + 10m vor Start)
+      if (fromMeta.needsJacket && toMeta.needsJacket) {
+        return {
+          sameComplex: false,
+          hasJacketAlready: true,
+          walk,
+          lockerMins: 0,
+          hangMins: JACKET_HANG_MINS,
+          arriveBuffer,
+          totalLead: walk + JACKET_HANG_MINS + arriveBuffer,
+          detailLine: `<strong>${walk} Min.</strong> Fußweg + 🧥 <strong>${JACKET_HANG_MINS} Min.</strong> Jacke weghängen + <strong>${arriveBuffer} Min.</strong> vor Start`
+        };
+      }
+
+      // 5. Von Außen-Venue zurück zu Paard / Koorenhuis (Fußweg + 5m Schließfach + 10m vor Start)
+      return {
+        sameComplex: false,
+        needsLockerDrop: true,
+        walk,
+        lockerMins: LOCKER_MINS,
+        hangMins: 0,
+        arriveBuffer,
+        totalLead: walk + LOCKER_MINS + arriveBuffer,
+        detailLine: `<strong>${walk} Min.</strong> Fußweg + 🔐 <strong>${LOCKER_MINS} Min.</strong> Schließfach (Paard) + <strong>${arriveBuffer} Min.</strong> vor Start`
+      };
     }
 
     function toMinutes(t) {
@@ -737,21 +826,18 @@
           const bStart = toMinutes(b.slot.time);
           const bEnd = b.slot.endTime ? toMinutes(b.slot.endTime) : bStart + 50;
 
-          const sameBuilding = isSameComplex(a.slot.venue, b.slot.venue);
-          const walk = walkTime(a.slot.venue, b.slot.venue);
-          // 10 Min. Puffer im selben Haus, 15 Min. bei Venue-Wechsel (Jacke/Garderobe/Einlass)
-          const buffer = sameBuilding ? 10 : 15;
-
-          const targetArriveStartB = bStart - buffer;
-          const leaveForStartB = targetArriveStartB - walk;
+          const transfer = getTransferDetails(a.slot.venue, b.slot.venue);
+          const targetArriveStartB = bStart - transfer.arriveBuffer;
+          const leaveForStartB = bStart - transfer.totalLead;
 
           if (leaveForStartB < aEnd) {
             const pairKey = `${a.id}|${b.id}`;
             const canCatchStartB = leaveForStartB >= aStart + 15;
 
+            const transitMins = transfer.lockerMins + transfer.walk + transfer.hangMins;
             const windowEnd = Math.max(aEnd, bEnd);
-            const halfLeave = Math.floor((aStart + windowEnd - walk) / 2);
-            const halfArrive = halfLeave + walk;
+            const halfLeave = Math.floor((aStart + windowEnd - transitMins) / 2);
+            const halfArrive = halfLeave + transitMins;
 
             const savedVal = userState.splits[pairKey];
             const activeMode = savedVal === true
@@ -759,7 +845,7 @@
               : (savedVal || null);
 
             clashes.push({
-              a, b, walk, buffer, sameBuilding, pairKey,
+              a, b, transfer, pairKey,
               canCatchStartB,
               activeMode,
               defaultMode: canCatchStartB ? 'START' : 'HALF',
@@ -777,12 +863,21 @@
 
     function getLocationBadge(slot) {
       if (!slot || currentVenue === 'NONE') return '';
-      if (isSameComplex(currentVenue, slot.venue)) {
-        const w = walkTime(currentVenue, slot.venue);
-        return `<span class="badge badge-here">✓ Vor Ort${w > 0 ? ' (' + w + ' Min.)' : ''}</span>`;
+      const t = getTransferDetails(currentVenue, slot.venue);
+
+      if (t.sameComplex) {
+        return `<span class="badge badge-here">✓ Vor Ort${t.walk > 0 ? ' (' + t.walk + 'm)' : ''}</span>`;
       }
-      const w = walkTime(currentVenue, slot.venue);
-      return `<span class="badge badge-walk">🚶 ${w} Min. Fußweg</span>`;
+      if (t.noJacketCross) {
+        return `<span class="badge badge-nojacket">Ohne Jacke · 🚶 ${t.walk}m</span>`;
+      }
+      if (t.needsLockerPickup) {
+        return `<span class="badge badge-walk">🔐 ${t.lockerMins}m + 🚶 ${t.walk}m + 🧥 ${t.hangMins}m</span>`;
+      }
+      if (t.hasJacketAlready) {
+        return `<span class="badge badge-walk">🚶 ${t.walk}m + 🧥 ${t.hangMins}m Jacke</span>`;
+      }
+      return `<span class="badge badge-walk">🚶 ${t.walk}m + 🔐 ${t.lockerMins}m</span>`;
     }
 
     function renderCard(act, dayClashes = [], showTimeHeader = false) {
@@ -814,17 +909,22 @@
       const clashAlerts = myClashes.map(c => {
         const isFirst = c.a.id === act.id;
         const other = isFirst ? c.b : c.a;
+        const t = c.transfer;
 
         let splitHtml = '';
         if (c.activeMode) {
           const isStartMode = c.activeMode === 'START';
           const leaveT = isStartMode ? c.leaveForStartB : c.halfLeave;
           const arriveT = isStartMode ? c.arriveForStartB : c.halfArrive;
+
+          const extras = [];
+          if (t.lockerMins > 0) extras.push(`${t.lockerMins}m Schließfach`);
+          if (t.hangMins > 0) extras.push(`${t.hangMins}m Jacke weghängen`);
+          const extraStr = extras.length ? ` (inkl. ${extras.join(' & ')})` : '';
+
           const modeNote = isStartMode
-            ? (c.sameBuilding
-                ? `Ankunft an der Stage um <strong>${arriveT} Uhr</strong> (${c.buffer} Min. vor Start)`
-                : `Ankunft an der Venue um <strong>${arriveT} Uhr</strong> (${c.buffer} Min. für Jacke & Einlass)`)
-            : `50/50 Set-Split · Ankunft bei ${c.b.name} ca. <strong>${arriveT} Uhr</strong>`;
+            ? `Startklar im Saal um <strong>${arriveT} Uhr</strong> (${t.arriveBuffer} Min. vor Start)${extraStr}`
+            : `50/50 Set-Split · Startklar bei ${c.b.name} ca. <strong>${arriveT} Uhr</strong>${extraStr}`;
 
           const headline = isFirst
             ? `✂️ Aufbruch um <strong>${leaveT} Uhr</strong> Richtung ${venueName(c.b.slot.venue)}`
@@ -852,15 +952,11 @@
           ? `⚡ Knapper Wechsel zu ${other.name} (${other.slot.time} @ ${venueName(other.slot.venue)})`
           : `⚡ Überschneidung mit ${other.name} (${other.slot.time} @ ${venueName(other.slot.venue)})`;
 
-        const logisticsText = c.sameBuilding
-          ? `Selbe Location · <strong>${c.buffer} Min.</strong> Puffer vor Start eingeplant`
-          : `Fußweg: <strong>${c.walk} Min.</strong> + <strong>${c.buffer} Min.</strong> Puffer (Jacke & Einlass)`;
-
         return `
           <div class="clash-box">
             <div class="clash-title">${clashHeader}</div>
             <div class="clash-desc">
-              ${logisticsText}
+              ${t.detailLine}
               ${splitHtml}
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -992,10 +1088,11 @@
           <div class="pill-row">
             ${[
               ['NONE', 'Alle Orte'],
-              ['paard-main', 'Paard'],
-              ['grey-space', 'Grey Space'],
+              ['paard-main', 'Paard (Basis)'],
               ['koorenhuis', 'Koorenhuis'],
-              ['lutherse', 'Lutherse Kerk'],
+              ['grey-space', 'Grey Space'],
+              ['gr8', 'GR8'],
+              ['lutherse', 'Lutheran Church'],
               ['zwarte-ruiter', 'Zwarte Ruiter']
             ].map(([id, label]) =>
               `<button class="pill ${currentVenue === id ? 'loc-active' : ''}" onclick="currentVenue='${id}'; render();">${label}</button>`
