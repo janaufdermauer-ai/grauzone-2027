@@ -908,7 +908,13 @@
       const slot = getActSlot(act);
       const isPlaying = playingActId === act.id;
       const q = encodeURIComponent(act.name);
-      const myClashes = allClashes.filter(c => c.a.id === act.id || c.b.id === act.id);
+
+      // Solange ungelöst: auf beiden Karten zeigen. Sobald Abbruch geplant: nur noch beim ersten Konzert (c.a).
+      const myClashes = allClashes.filter(c => {
+        if (c.a.id === act.id) return true;
+        if (c.b.id === act.id) return !(c.abortPlanned && c.canAbortSensibly);
+        return false;
+      });
 
       const clashAlerts = myClashes.map(c => {
         const isFirst = c.a.id === act.id;
@@ -923,13 +929,9 @@
         let abortSectionHtml = '';
         if (c.canAbortSensibly) {
           if (c.abortPlanned) {
-            const headline = isFirst
-              ? `Abbruch um <strong>${c.leaveForStartB} Uhr</strong> geplant Richtung <strong>${venueName(c.b.slot.venue)}</strong> (${c.b.name})`
-              : `Abbruch bei ${c.a.name} um <strong>${c.leaveForStartB} Uhr</strong> geplant Richtung <strong>${venueName(c.b.slot.venue)}</strong> (${c.b.name})`;
-
             abortSectionHtml = `
               <div class="abort-highlight" onclick="toggleAbort('${c.pairKey}')" title="Tippen zum Aufheben">
-                ${headline}
+                Abbruch um <strong>${c.leaveForStartB} Uhr</strong> geplant Richtung <strong>${venueName(c.b.slot.venue)}</strong> (${c.b.name})
               </div>
             `;
           } else {
