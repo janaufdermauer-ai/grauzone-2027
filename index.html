@@ -1045,37 +1045,29 @@
 
     function renderDiscover() {
       const allClashes = getAllClashes();
-      const filtered = data.acts.filter(act => {
-        if (act.day !== dayFilter) return false;
-        if (statusFilter === 'MUST' && userState.ratings[act.id] !== 'must') return false;
-        if (searchQuery) {
-          const hay = `${act.name} ${(act.genres || []).join(' ')} ${act.vibe}`.toLowerCase();
-          if (!hay.includes(searchQuery.toLowerCase())) return false;
-        }
-        return true;
-      });
-
       const sortChrono = (a, b) => {
         const sa = getActSlot(a), sb = getActSlot(b);
         if (sa && sb) return toMinutes(sa.time) - toMinutes(sb.time);
+        if (sa && !sb) return -1;
+        if (!sa && sb) return 1;
         return 0;
       };
 
-      const mustActs = filtered.filter(a => userState.ratings[a.id] === 'must').sort(sortChrono);
-      const otherActs = filtered.filter(a => userState.ratings[a.id] !== 'must');
+      const filtered = data.acts
+        .filter(act => {
+          if (act.day !== dayFilter) return false;
+          if (statusFilter === 'MUST' && userState.ratings[act.id] !== 'must') return false;
+          if (searchQuery) {
+            const hay = `${act.name} ${(act.genres || []).join(' ')} ${act.vibe}`.toLowerCase();
+            if (!hay.includes(searchQuery.toLowerCase())) return false;
+          }
+          return true;
+        })
+        .sort(sortChrono);
 
-      let listHtml = '';
-      if (!filtered.length) {
-        listHtml = '<div class="empty-state">Keine Acts für diesen Filter gefunden.</div>';
-      } else if (statusFilter === 'ALL' && mustActs.length && otherActs.length) {
-        listHtml =
-          `<h4 class="section-heading" style="color:var(--gold); margin-top:4px;">⭐ Deine Auswahl (${mustActs.length})</h4>` +
-          mustActs.map(a => renderDiscoverCard(a, allClashes)).join('') +
-          `<h4 class="section-heading" style="color:var(--muted); margin-top:22px; padding-top:14px; border-top:1px solid var(--border);">Weitere Acts (${otherActs.length})</h4>` +
-          otherActs.map(a => renderDiscoverCard(a, allClashes)).join('');
-      } else {
-        listHtml = (statusFilter === 'MUST' ? mustActs : filtered).map(a => renderDiscoverCard(a, allClashes)).join('');
-      }
+      const listHtml = filtered.length
+        ? filtered.map(a => renderDiscoverCard(a, allClashes)).join('')
+        : '<div class="empty-state">Keine Acts für diesen Filter gefunden.</div>';
 
       return `
         <div class="filter-bar">
