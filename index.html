@@ -18,7 +18,6 @@
       --accent: #e11d48;
       --accent-soft: rgba(225, 29, 72, 0.18);
       --gold: #f59e0b;
-      --blue: #38bdf8;
       --green: #10b981;
     }
     html { font-size: 16px; }
@@ -151,28 +150,19 @@
       align-items: center;
     }
 
-    /* Cards with full perimeter priority borders */
+    /* Cards with full perimeter Must-See border */
     .card {
       background: var(--surface);
       border: 1.5px solid var(--border);
       border-radius: 16px;
       padding: 16px;
       margin-bottom: 14px;
-      transition: opacity 0.2s, border-color 0.2s, background 0.2s;
+      transition: border-color 0.2s, background 0.2s;
     }
     .card.status-must {
       border: 2px solid var(--gold);
-      background: linear-gradient(180deg, rgba(245, 158, 11, 0.1) 0%, var(--surface) 100%);
-      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.16);
-    }
-    .card.status-maybe {
-      border: 2px solid var(--blue);
-      background: linear-gradient(180deg, rgba(56, 189, 248, 0.09) 0%, var(--surface) 100%);
-      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.16);
-    }
-    .card.status-hide {
-      opacity: 0.45;
-      border: 1.5px solid var(--border);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.11) 0%, var(--surface) 100%);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.18);
     }
 
     .card-timebar {
@@ -317,13 +307,6 @@
       font-size: 0.9rem;
       line-height: 1.45;
     }
-    .abort-sub {
-      display: block;
-      font-size: 0.82rem;
-      color: #d8b4fe;
-      margin-top: 2px;
-      font-weight: 500;
-    }
 
     /* Audio & Links */
     .audio-row {
@@ -363,27 +346,28 @@
       color: #f3e8ff;
     }
 
-    /* Priority buttons */
-    .prio-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
+    /* Dedicated Must-See Toggle Button */
+    .must-btn {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      padding: 11px 14px;
+      min-height: 44px;
+      border-radius: 11px;
+      font-size: 0.94rem;
+      font-weight: 750;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       gap: 8px;
     }
-    .prio-btn {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 10px 8px;
-      min-height: 42px;
-      border-radius: 10px;
-      font-size: 0.86rem;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: center;
+    .must-btn.active {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: var(--gold);
+      color: #fcd34d;
     }
-    .prio-btn.active-must { background: rgba(245, 158, 11, 0.22); border-color: var(--gold); color: #fcd34d; }
-    .prio-btn.active-maybe { background: rgba(56, 189, 248, 0.22); border-color: var(--blue); color: #7dd3fc; }
-    .prio-btn.active-hide { background: rgba(239, 68, 68, 0.18); border-color: #ef4444; color: #fca5a5; }
 
     .note-input {
       width: 100%;
@@ -551,8 +535,8 @@
     let data = null;
     let currentTab = 'discover';
     let dayFilter = 'ALL';
-    let statusFilter = 'VISIBLE';
-    let timetableFilter = 'ALL_ACTIVE';
+    let statusFilter = 'ALL';
+    let timetableFilter = 'ALL';
     let currentVenue = 'NONE';
     let searchQuery = '';
     let useSimTimes = true;
@@ -563,6 +547,11 @@
     if (!userState.ratings) userState.ratings = {};
     if (!userState.notes) userState.notes = {};
     if (!userState.aborts) userState.aborts = {};
+
+    // Alte Zwischenstatus bereinigen, damit nur noch echte Must-Sees aktiv sind
+    Object.keys(userState.ratings).forEach(k => {
+      if (userState.ratings[k] !== 'must') delete userState.ratings[k];
+    });
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(userState));
@@ -576,7 +565,9 @@
           const decoded = JSON.parse(decodeURIComponent(atob(hash.slice(6))));
           if (decoded && decoded.ratings) {
             if (confirm('Geteilten Festival-Plan von einem Freund übernehmen?')) {
-              userState.ratings = { ...userState.ratings, ...decoded.ratings };
+              Object.keys(decoded.ratings).forEach(k => {
+                if (decoded.ratings[k] === 'must') userState.ratings[k] = 'must';
+              });
               saveState();
               history.replaceState(null, '', window.location.pathname);
             }
@@ -717,17 +708,12 @@
       return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
     }
 
-    function setRating(id, val) {
-      if (userState.ratings[id] === val) {
-        delete userState.ratings[id];
-      } else {
-        userState.ratings[id] = val;
+    function toggleMust(id) {
+      if (userState.ratings[id] === 'must') {
+        unmarkAct(id);
+        return;
       }
-      if (!['must', 'maybe'].includes(userState.ratings[id])) {
-        Object.keys(userState.aborts).forEach(k => {
-          if (k.split('|').includes(id)) delete userState.aborts[k];
-        });
-      }
+      userState.ratings[id] = 'must';
       saveState();
       render();
     }
@@ -754,7 +740,7 @@
 
     function updateCounts() {
       if (!data) return;
-      const picks = data.acts.filter(a => ['must', 'maybe'].includes(userState.ratings[a.id]));
+      const picks = data.acts.filter(a => userState.ratings[a.id] === 'must');
       document.getElementById('navPlanLabel').textContent = `Mein Plan (${picks.length})`;
     }
 
@@ -795,7 +781,7 @@
 
         if (!match) {
           trackEl.textContent = `${actName} – Kein Streaming-Snippet`;
-          subEl.textContent = 'Nutze den Bandcamp- oder YouTube-Button auf der Karte';
+          subEl.textContent = 'Nutze den Bandcamp- oder Spotify-Button auf der Karte';
           playingActId = null;
           render();
           return;
@@ -827,7 +813,7 @@
     }
 
     function getDayClashes(dayActs) {
-      const marked = dayActs.filter(a => ['must', 'maybe'].includes(userState.ratings[a.id]));
+      const marked = dayActs.filter(a => userState.ratings[a.id] === 'must');
       const clashes = [];
 
       for (let i = 0; i < marked.length; i++) {
@@ -888,7 +874,7 @@
     }
 
     function renderCard(act, dayClashes = [], showTimeHeader = false) {
-      const rating = userState.ratings[act.id] || '';
+      const isMust = userState.ratings[act.id] === 'must';
       const note = userState.notes[act.id] || '';
       const slot = getActSlot(act);
       const isPlaying = playingActId === act.id;
@@ -916,7 +902,6 @@
       const clashAlerts = myClashes.map(c => {
         const isFirst = c.a.id === act.id;
         const other = isFirst ? c.b : c.a;
-        const t = c.transfer;
 
         const stressClass = c.stressLevel === 'IMPOSSIBLE'
           ? 'stress-impossible'
@@ -925,13 +910,12 @@
         let abortHtml = '';
         if (c.abortPlanned && c.canAbortSensibly) {
           const headline = isFirst
-            ? `Konzertabbruch um <strong>${c.leaveForStartB} Uhr</strong> Richtung ${venueName(c.b.slot.venue)}`
-            : `Bei ${c.a.name} um <strong>${c.leaveForStartB} Uhr</strong> abbrechen`;
+            ? `Abbruch um <strong>${c.leaveForStartB} Uhr</strong> geplant Richtung <strong>${venueName(c.b.slot.venue)}</strong> (${c.b.name})`
+            : `Abbruch bei ${c.a.name} um <strong>${c.leaveForStartB} Uhr</strong> geplant Richtung <strong>${venueName(c.b.slot.venue)}</strong> (${c.b.name})`;
 
           abortHtml = `
             <div class="abort-highlight">
               ${headline}
-              <span class="abort-sub">Startklar im Saal um <strong>${c.arriveForStartB} Uhr</strong> (${t.arriveBuffer} Min. vor Start von ${c.b.name})</span>
             </div>
           `;
         }
@@ -958,7 +942,7 @@
       }).join('');
 
       return `
-        <div class="card ${rating ? 'status-' + rating : ''}">
+        <div class="card ${isMust ? 'status-must' : ''}">
           ${timeBarHtml}
           <div class="card-header">
             <div>
@@ -991,14 +975,11 @@
             </button>
             <a class="btn" href="https://bandcamp.com/search?q=${q}" target="_blank" rel="noopener">Bandcamp ↗</a>
             <a class="btn" href="https://open.spotify.com/search/${q}" target="_blank" rel="noopener">Spotify ↗</a>
-            <a class="btn" href="https://www.youtube.com/results?search_query=${q}+live" target="_blank" rel="noopener">YouTube ↗</a>
           </div>
 
-          <div class="prio-row">
-            <button class="prio-btn ${rating === 'must' ? 'active-must' : ''}" onclick="setRating('${act.id}', 'must')">⭐ Must-See</button>
-            <button class="prio-btn ${rating === 'maybe' ? 'active-maybe' : ''}" onclick="setRating('${act.id}', 'maybe')">👀 Spontan</button>
-            <button class="prio-btn ${rating === 'hide' ? 'active-hide' : ''}" onclick="setRating('${act.id}', 'hide')">✕ Weg</button>
-          </div>
+          <button class="must-btn ${isMust ? 'active' : ''}" onclick="toggleMust('${act.id}')">
+            ${isMust ? '⭐ Must-See · Ausgewählt' : '☆ Als Must-See merken'}
+          </button>
 
           <input class="note-input" type="text" placeholder="Eigene Notiz (z. B. ‚Klingt wie Boy Harsher‘)..."
             value="${note.replace(/"/g, '&quot;')}" onchange="setNote('${act.id}', this.value)" />
@@ -1009,10 +990,7 @@
     function renderDiscover() {
       const filtered = data.acts.filter(act => {
         if (dayFilter !== 'ALL' && act.day !== dayFilter) return false;
-        const r = userState.ratings[act.id] || '';
-        if (statusFilter === 'VISIBLE' && r === 'hide') return false;
-        if (statusFilter === 'MUST' && r !== 'must') return false;
-        if (statusFilter === 'MAYBE' && r !== 'maybe') return false;
+        if (statusFilter === 'MUST' && userState.ratings[act.id] !== 'must') return false;
         if (searchQuery) {
           const hay = `${act.name} ${(act.genres || []).join(' ')} ${act.vibe}`.toLowerCase();
           if (!hay.includes(searchQuery.toLowerCase())) return false;
@@ -1030,7 +1008,7 @@
             ).join('')}
           </div>
           <div class="pill-row">
-            ${[['VISIBLE', 'Aktive (ohne ✕)'], ['MUST', '⭐ Must-See'], ['MAYBE', '👀 Spontan'], ['ALL', 'Alle inkl. ✕']].map(([k, l]) =>
+            ${[['ALL', 'Alle Acts'], ['MUST', '⭐ Nur Must-Sees']].map(([k, l]) =>
               `<button class="pill ${statusFilter === k ? 'active' : ''}" onclick="statusFilter='${k}'; render();">${l}</button>`
             ).join('')}
           </div>
@@ -1047,12 +1025,10 @@
         .filter(a => a.slot)
         .sort((a, b) => toMinutes(a.slot.time) - toMinutes(b.slot.time));
 
-      const clashes = getDayClashes(allDayActs.filter(a => userState.ratings[a.id] !== 'hide'));
+      const clashes = getDayClashes(allDayActs);
 
       const visibleDayActs = allDayActs.filter(a => {
-        const r = userState.ratings[a.id] || '';
-        if (r === 'hide') return false;
-        if (timetableFilter === 'PICKS_ONLY') return ['must', 'maybe'].includes(r);
+        if (timetableFilter === 'MUST') return userState.ratings[a.id] === 'must';
         return true;
       });
 
@@ -1064,8 +1040,8 @@
             ).join('')}
           </div>
           <div class="pill-row">
-            <button class="pill ${timetableFilter === 'ALL_ACTIVE' ? 'active' : ''}" onclick="timetableFilter='ALL_ACTIVE'; render();">Alle Acts</button>
-            <button class="pill ${timetableFilter === 'PICKS_ONLY' ? 'active' : ''}" onclick="timetableFilter='PICKS_ONLY'; render();">⭐/👀 Nur Auswahl</button>
+            <button class="pill ${timetableFilter === 'ALL' ? 'active' : ''}" onclick="timetableFilter='ALL'; render();">Alle Acts</button>
+            <button class="pill ${timetableFilter === 'MUST' ? 'active' : ''}" onclick="timetableFilter='MUST'; render();">⭐ Nur Must-Sees</button>
           </div>
         </div>
 
@@ -1091,8 +1067,8 @@
       `;
 
       if (!visibleDayActs.length) {
-        return topControls + `<div class="empty-state">${timetableFilter === 'PICKS_ONLY'
-          ? 'Für diesen Tag hast du noch keine Acts mit ⭐ oder 👀 markiert.'
+        return topControls + `<div class="empty-state">${timetableFilter === 'MUST'
+          ? 'Für diesen Tag hast du noch keine Acts als Must-See markiert.'
           : 'Für diesen Tag sind noch keine Uhrzeiten aktiv. Schalte oben rechts auf <strong>„Zeiten: Vorschau-Sim“</strong>.'}</div>`;
       }
 
@@ -1100,9 +1076,9 @@
     }
 
     function exportICS() {
-      const picks = data.acts.filter(a => ['must', 'maybe'].includes(userState.ratings[a.id]));
+      const picks = data.acts.filter(a => userState.ratings[a.id] === 'must');
       if (!picks.length) {
-        alert('Markiere zuerst mindestens eine Band als Must-See oder Spontan.');
+        alert('Markiere zuerst mindestens eine Band als Must-See.');
         return;
       }
       let lines = [
@@ -1121,7 +1097,7 @@
           `DTSTAMP:20261213T120000Z`,
           `DTSTART:${dateClean}T${startT}`,
           `DTEND:${dateClean}T${endT}`,
-          `SUMMARY:${userState.ratings[act.id] === 'must' ? '⭐ ' : '👀 '}${act.name} (Grauzone)`,
+          `SUMMARY:⭐ ${act.name} (Grauzone)`,
           `LOCATION:${slot ? venueName(slot.venue) + ', Den Haag' : 'Den Haag'}`,
           `DESCRIPTION:${(act.genres || []).join(', ')} - ${act.vibe}`,
           'BEGIN:VALARM',
@@ -1144,13 +1120,13 @@
       const payload = btoa(encodeURIComponent(JSON.stringify({ ratings: userState.ratings })));
       const url = `${window.location.origin}${window.location.pathname}#plan=${payload}`;
       navigator.clipboard?.writeText(url);
-      alert('Share-Link mit deinen Favoriten wurde in die Zwischenablage kopiert!');
+      alert('Share-Link mit deinen Must-Sees wurde in die Zwischenablage kopiert!');
     }
 
     function renderPlan() {
       const allClashes = ['Fr', 'Sa', 'So'].flatMap(d => {
         const dayActs = data.acts
-          .filter(a => a.day === d && userState.ratings[a.id] !== 'hide')
+          .filter(a => a.day === d)
           .map(a => ({ ...a, slot: getActSlot(a) }))
           .filter(a => a.slot)
           .sort((a, b) => toMinutes(a.slot.time) - toMinutes(b.slot.time));
@@ -1158,20 +1134,17 @@
       });
 
       const musts = data.acts.filter(a => userState.ratings[a.id] === 'must');
-      const maybes = data.acts.filter(a => userState.ratings[a.id] === 'maybe');
       return `
         <div class="card">
           <h3 class="act-title" style="margin-bottom:8px;">Export & Freunde-Sync</h3>
-          <p class="vibe">Exportiere deine Auswahl als Kalenderdatei (inkl. 45-Minuten-Vorab-Alarm) oder teile deinen Link mit Freunden.</p>
+          <p class="vibe">Exportiere deine Must-Sees als Kalenderdatei (inkl. 45-Minuten-Vorab-Alarm) oder teile deinen Link mit Freunden.</p>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button class="btn btn-play" onclick="exportICS()">📅 Kalender-Export (.ics)</button>
             <button class="btn" onclick="sharePlan()">🔗 Plan-Link kopieren</button>
           </div>
         </div>
-        <h4 class="section-heading" style="color:var(--gold);">⭐ Must-Sees (${musts.length})</h4>
+        <h4 class="section-heading" style="color:var(--gold);">⭐ Meine Must-Sees (${musts.length})</h4>
         ${musts.length ? musts.map(a => renderCard(a, allClashes, false)).join('') : '<div class="empty-state">Noch keine Must-Sees markiert.</div>'}
-        <h4 class="section-heading" style="color:var(--blue);">👀 Spontan / Klingt gut (${maybes.length})</h4>
-        ${maybes.length ? maybes.map(a => renderCard(a, allClashes, false)).join('') : '<div class="empty-state">Noch keine Spontan-Acts markiert.</div>'}
       `;
     }
 
