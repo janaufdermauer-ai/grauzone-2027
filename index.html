@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#09090b" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>GRAUZONE // 2027 — Festival Guide</title>
+  <title>GRAUZONE 2027 — Festival Guide</title>
   <style>
     :root {
       --bg: #09090b;
@@ -37,47 +37,34 @@
       background: rgba(9, 9, 11, 0.95);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      padding: 9px 16px;
     }
     .header-top {
+      max-width: 740px;
+      margin: 0 auto;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 12px;
     }
     .brand {
       font-weight: 800;
       letter-spacing: 0.06em;
-      font-size: 1.2rem;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      font-size: 1.05rem;
+      white-space: nowrap;
     }
     .brand span { color: var(--accent); }
-    .meta-line {
-      font-size: 0.84rem;
-      color: var(--muted);
-      margin-top: 4px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
     .sim-toggle {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 6px 11px;
-      border-radius: 999px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 2px 0;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+      white-space: nowrap;
     }
     .sim-toggle.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
       color: #fda4af;
     }
     .container { max-width: 740px; margin: 0 auto; padding: 14px; }
@@ -150,7 +137,7 @@
       align-items: center;
     }
 
-    /* Cards with full perimeter Must-See border */
+    /* Discover Cards */
     .card {
       background: var(--surface);
       border: 1.5px solid var(--border);
@@ -165,7 +152,15 @@
       box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.18);
     }
 
-    .card-timebar {
+    /* Clean Live Timetable Cards */
+    .tt-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .tt-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -173,11 +168,11 @@
       padding-bottom: 10px;
       margin-bottom: 10px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      font-size: 0.92rem;
+      font-size: 0.94rem;
       flex-wrap: wrap;
     }
     .time-pill {
-      font-weight: 700;
+      font-weight: 750;
       color: var(--text);
       font-variant-numeric: tabular-nums;
       display: inline-flex;
@@ -190,12 +185,27 @@
       font-size: 0.84rem;
     }
     .venue-pill {
-      font-weight: 700;
+      font-weight: 750;
       color: var(--text);
       display: inline-flex;
       align-items: center;
       gap: 7px;
       flex-wrap: wrap;
+    }
+    .tt-abort-note {
+      margin-top: 10px;
+      padding: 8px 11px;
+      border-radius: 9px;
+      background: rgba(139, 92, 246, 0.18);
+      border: 1px solid rgba(139, 92, 246, 0.45);
+      color: #ede9fe;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .tt-user-note {
+      margin-top: 8px;
+      font-size: 0.86rem;
+      color: var(--muted);
     }
 
     .card-header {
@@ -254,7 +264,7 @@
       margin: 0 0 13px 0;
     }
 
-    /* Inline Clash & Stress Box inside Card */
+    /* Inline Clash & Stress Box inside Discover Card */
     .clash-box {
       background: rgba(225, 29, 72, 0.13);
       border: 1.5px solid rgba(225, 29, 72, 0.52);
@@ -436,7 +446,7 @@
       color: var(--muted);
     }
 
-    /* Bottom Nav */
+    /* Bottom Nav (2 Tabs: Entdecker + Timetable) */
     nav {
       position: fixed;
       bottom: 0;
@@ -447,14 +457,14 @@
       backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-columns: 1fr 1fr;
       z-index: 50;
     }
     .nav-btn {
       background: none;
       border: none;
       color: var(--muted);
-      font-size: 0.82rem;
+      font-size: 0.86rem;
       font-weight: 700;
       display: flex;
       flex-direction: column;
@@ -464,7 +474,7 @@
       cursor: pointer;
     }
     .nav-btn.active { color: var(--accent); }
-    .nav-icon { font-size: 1.3rem; }
+    .nav-icon { font-size: 1.35rem; }
 
     .section-heading {
       font-size: 1.05rem;
@@ -486,14 +496,10 @@
 <body>
   <header>
     <div class="header-top">
-      <div class="brand">GRAUZONE <span>// 2027</span></div>
+      <div class="brand">GRAUZONE <span>2027</span></div>
       <button id="simToggle" class="sim-toggle" onclick="toggleSimMode()">
-        ⏱️ <span id="simLabel">Zeiten: Vorschau-Sim</span>
+        <span id="simLabel">Zeiten: Vorschau</span>
       </button>
-    </div>
-    <div class="meta-line">
-      <span id="metaDates">Den Haag · 12.–14. Feb 2027</span>
-      <span id="metaUpdated">Stand: lädt...</span>
     </div>
   </header>
 
@@ -517,11 +523,7 @@
     </button>
     <button class="nav-btn" id="nav-timetable" onclick="switchTab('timetable')">
       <span class="nav-icon">⚡</span>
-      <span>Timetable</span>
-    </button>
-    <button class="nav-btn" id="nav-plan" onclick="switchTab('plan')">
-      <span class="nav-icon">📋</span>
-      <span id="navPlanLabel">Mein Plan (0)</span>
+      <span id="navTimetableLabel">Timetable (0)</span>
     </button>
   </nav>
 
@@ -547,9 +549,8 @@
 
     let data = null;
     let currentTab = 'discover';
-    let dayFilter = 'ALL';
+    let dayFilter = 'Fr';
     let statusFilter = 'ALL';
-    let timetableFilter = 'ALL';
     let currentVenue = 'NONE';
     let searchQuery = '';
     let useSimTimes = true;
@@ -561,7 +562,6 @@
     if (!userState.notes) userState.notes = {};
     if (!userState.aborts) userState.aborts = {};
 
-    // Alte Zwischenstatus bereinigen, damit nur noch echte Must-Sees aktiv sind
     Object.keys(userState.ratings).forEach(k => {
       if (userState.ratings[k] !== 'must') delete userState.ratings[k];
     });
@@ -598,8 +598,6 @@
           useSimTimes = false;
           document.getElementById('simToggle').style.display = 'none';
         }
-        document.getElementById('metaDates').textContent = `${data.meta.city} · ${data.meta.dates}`;
-        document.getElementById('metaUpdated').textContent = `Update: ${data.meta.lastUpdated}`;
         updateSimButton();
         updateCounts();
         render();
@@ -618,7 +616,7 @@
       const btn = document.getElementById('simToggle');
       const lbl = document.getElementById('simLabel');
       btn.classList.toggle('active', useSimTimes);
-      lbl.textContent = useSimTimes ? 'Zeiten: Vorschau-Sim' : 'Zeiten: Echtes Line-up';
+      lbl.textContent = useSimTimes ? 'Zeiten: Vorschau' : 'Zeiten: Live';
     }
 
     function getActSlot(act) {
@@ -640,160 +638,19 @@
     function walkTime(v1, v2) {
       if (!v1 || !v2 || v1 === 'NONE' || v2 === 'NONE' || v1 === v2) return 0;
       const map = data.walkMinutes || {};
-      return map[`${v1}|${v2}`] ?? map[`${v2}|${v1}`] ?? 6;
-    }
-
-    function getTransferDetails(fromId, toId) {
-      const fromMeta = VENUE_META[fromId] || { complex: fromId, needsJacket: true };
-      const toMeta = VENUE_META[toId] || { complex: toId, needsJacket: true };
-      const walk = walkTime(fromId, toId);
-      const arriveBuffer = BASE_ARRIVE_MINS;
-
-      if (fromMeta.complex === toMeta.complex) {
-        return {
-          sameComplex: true,
-          walk,
-          lockerMins: 0,
-          hangMins: 0,
-          transitMins: walk,
-          arriveBuffer,
-          totalLead: walk + arriveBuffer
-        };
-      }
-
-      if (!fromMeta.needsJacket && !toMeta.needsJacket) {
-        return {
-          sameComplex: false,
-          walk,
-          lockerMins: 0,
-          hangMins: 0,
-          transitMins: walk,
-          arriveBuffer,
-          totalLead: walk + arriveBuffer
-        };
-      }
-
-      if (!fromMeta.needsJacket && toMeta.needsJacket) {
-        return {
-          sameComplex: false,
-          walk,
-          lockerMins: LOCKER_MINS,
-          hangMins: JACKET_HANG_MINS,
-          transitMins: LOCKER_MINS + walk + JACKET_HANG_MINS,
-          arriveBuffer,
-          totalLead: LOCKER_MINS + walk + JACKET_HANG_MINS + arriveBuffer
-        };
-      }
-
-      if (fromMeta.needsJacket && toMeta.needsJacket) {
-        return {
-          sameComplex: false,
-          walk,
-          lockerMins: 0,
-          hangMins: JACKET_HANG_MINS,
-          transitMins: walk + JACKET_HANG_MINS,
-          arriveBuffer,
-          totalLead: walk + JACKET_HANG_MINS + arriveBuffer
-        };
-      }
-
-      return {
-        sameComplex: false,
-        walk,
-        lockerMins: LOCKER_MINS,
-        hangMins: 0,
-        transitMins: walk + LOCKER_MINS,
-        arriveBuffer,
-        totalLead: walk + LOCKER_MINS + arriveBuffer
-      };
-    }
-
-    function toMinutes(t) {
-      if (!t) return null;
-      const [h, m] = t.split(':').map(Number);
-      return (h < 12 ? h + 24 : h) * 60 + m;
-    }
-
-    function formatMinutes(totalMins) {
-      const norm = ((totalMins % 1440) + 1440) % 1440;
-      const h = Math.floor(norm / 60);
-      const m = norm % 60;
-      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-    }
-
-    function toggleMust(id) {
-      if (userState.ratings[id] === 'must') {
-        unmarkAct(id);
-        return;
-      }
-      userState.ratings[id] = 'must';
-      saveState();
-      render();
-    }
-
-    function unmarkAct(id) {
-      delete userState.ratings[id];
-      Object.keys(userState.aborts).forEach(k => {
-        if (k.split('|').includes(id)) delete userState.aborts[k];
-      });
-      saveState();
-      render();
-    }
-
-    function setNote(id, val) {
-      userState.notes[id] = val;
-      saveState();
-    }
-
-    function toggleAbort(pairKey) {
-      userState.aborts[pairKey] = !userState.aborts[pairKey];
-      saveState();
-      render();
-    }
-
-    function updateCounts() {
-      if (!data) return;
-      const picks = data.acts.filter(a => userState.ratings[a.id] === 'must');
-      document.getElementById('navPlanLabel').textContent = `Mein Plan (${picks.length})`;
+      return map[`${v1}|${v2}`] ?? map[`${v2}|${v1}`] ?? 6; }  function getTransferDetails(fromId, toId) { const fromMeta = VENUE_META[fromId] \vert{}\vert{} { complex: fromId, needsJacket: true }; const toMeta = VENUE_META[toId] \vert{}\vert{} { complex: toId, needsJacket: true }; const walk = walkTime(fromId, toId); const arriveBuffer = BASE_ARRIVE_MINS;  if (fromMeta.complex === toMeta.complex) { return { sameComplex: true, walk, lockerMins: 0, hangMins: 0, transitMins: walk, arriveBuffer, totalLead: walk + arriveBuffer }; }  if (!fromMeta.needsJacket && !toMeta.needsJacket) { return { sameComplex: false, walk, lockerMins: 0, hangMins: 0, transitMins: walk, arriveBuffer, totalLead: walk + arriveBuffer }; }  if (!fromMeta.needsJacket && toMeta.needsJacket) { return { sameComplex: false, walk, lockerMins: LOCKER_MINS, hangMins: JACKET_HANG_MINS, transitMins: LOCKER_MINS + walk + JACKET_HANG_MINS, arriveBuffer, totalLead: LOCKER_MINS + walk + JACKET_HANG_MINS + arriveBuffer }; }  if (fromMeta.needsJacket && toMeta.needsJacket) { return { sameComplex: false, walk, lockerMins: 0, hangMins: JACKET_HANG_MINS, transitMins: walk + JACKET_HANG_MINS, arriveBuffer, totalLead: walk + JACKET_HANG_MINS + arriveBuffer }; }  return { sameComplex: false, walk, lockerMins: LOCKER_MINS, hangMins: 0, transitMins: walk + LOCKER_MINS, arriveBuffer, totalLead: walk + LOCKER_MINS + arriveBuffer }; }  function toMinutes(t) { if (!t) return null; const [h, m] = t.split(':').map(Number); return (h < 12 ? h + 24 : h) * 60 + m; }  function formatMinutes(totalMins) { const norm = ((totalMins \% 1440) + 1440) \% 1440; const h = Math.floor(norm / 60); const m = norm \% 60; return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`; }  function toggleMust(id) { if (userState.ratings[id] === 'must') { unmarkAct(id); return; } userState.ratings[id] = 'must'; saveState(); render(); }  function unmarkAct(id) { delete userState.ratings[id]; Object.keys(userState.aborts).forEach(k => { if (k.split('\vert{}').includes(id)) delete userState.aborts[k]; }); saveState(); render(); }  function setNote(id, val) { userState.notes[id] = val; saveState(); }  function toggleAbort(pairKey) { userState.aborts[pairKey] = !userState.aborts[pairKey]; saveState(); render(); }  function updateCounts() { if (!data) return; const picks = data.acts.filter(a => userState.ratings[a.id] === 'must'); document.getElementById('navTimetableLabel').textContent = `Timetable (${picks.length})`;
     }
 
     function switchTab(tab) {
       currentTab = tab;
-      ['discover', 'timetable', 'plan'].forEach(t => {
-        document.getElementById(`nav-${t}`).classList.toggle('active', t === tab);
-      });
-      render();
-    }
-
-    async function playPreview(actId, actName) {
-      if (playingActId === actId) {
-        stopAudio();
-        return;
-      }
-      stopAudio();
-      playingActId = actId;
-      render();
-
-      const bar = document.getElementById('playerBar');
-      const trackEl = document.getElementById('playerTrack');
-      const subEl = document.getElementById('playerSub');
-      const artEl = document.getElementById('playerArt');
-
-      bar.classList.add('visible');
-      trackEl.textContent = `${actName} – Suche Hörprobe...`;
+      ['discover', 'timetable'].forEach(t => {
+        document.getElementById(`nav-${t}`).classList.toggle('active', t === tab); }); render(); }  async function playPreview(actId, actName) { if (playingActId === actId) { stopAudio(); return; } stopAudio(); playingActId = actId; render();  const bar = document.getElementById('playerBar'); const trackEl = document.getElementById('playerTrack'); const subEl = document.getElementById('playerSub'); const artEl = document.getElementById('playerArt');  bar.classList.add('visible'); trackEl.textContent = `${actName} – Suche Hörprobe...`;
       subEl.textContent = 'Streaming-Katalog wird abgefragt';
       artEl.src = '';
 
       try {
         const q = encodeURIComponent(actName);
-        const res = await fetch(`https://itunes.apple.com/search?term=${q}&entity=song&limit=5`);
-        const json = await res.json();
-        const match = (json.results || []).find(r =>
-          r.previewUrl && r.artistName.toLowerCase().includes(actName.toLowerCase().split('&')[0].trim())
-        ) || (json.results || []).find(r => r.previewUrl);
-
-        if (!match) {
-          trackEl.textContent = `${actName} – Kein Streaming-Snippet`;
+        const res = await fetch(`https://itunes.apple.com/search?term=${q}&entity=song&limit=5`); const json = await res.json(); const match = (json.results \vert{}\vert{} []).find(r => r.previewUrl && r.artistName.toLowerCase().includes(actName.toLowerCase().split('&')[0].trim()) ) \vert{}\vert{} (json.results \vert{}\vert{} []).find(r => r.previewUrl);  if (!match) { trackEl.textContent = `${actName} – Kein Streaming-Snippet`;
           subEl.textContent = 'Nutze den Bandcamp- oder Spotify-Button auf der Karte';
           playingActId = null;
           render();
@@ -801,14 +658,7 @@
         }
 
         artEl.src = match.artworkUrl100 || '';
-        trackEl.textContent = `${match.artistName} – ${match.trackName}`;
-        subEl.textContent = '30s Hörprobe · Tippe auf Stop zum Beenden';
-
-        currentAudio = new Audio(match.previewUrl);
-        currentAudio.play();
-        currentAudio.onended = () => stopAudio();
-      } catch (e) {
-        trackEl.textContent = `${actName} – Vorschau offline nicht verfügbar`;
+        trackEl.textContent = `${match.artistName} – ${match.trackName}`; subEl.textContent = '30s Hörprobe · Tippe auf Stop zum Beenden';  currentAudio = new Audio(match.previewUrl); currentAudio.play(); currentAudio.onended = () => stopAudio(); } catch (e) { trackEl.textContent = `${actName} – Vorschau offline nicht verfügbar`;
         subEl.textContent = 'Bandcamp / Spotify Links nutzen';
         playingActId = null;
         render();
@@ -826,7 +676,9 @@
     }
 
     function getDayClashes(dayActs) {
-      const marked = dayActs.filter(a => userState.ratings[a.id] === 'must');
+      const marked = dayActs
+        .filter(a => userState.ratings[a.id] === 'must' && a.slot)
+        .sort((a, b) => toMinutes(a.slot.time) - toMinutes(b.slot.time));
       const clashes = [];
 
       for (let i = 0; i < marked.length; i++) {
@@ -841,7 +693,7 @@
           const leaveForStartB = bStart - transfer.totalLead;
 
           if (leaveForStartB < aEnd) {
-            const pairKey = `${a.id}|${b.id}`;
+            const pairKey = `${a.id}\vert{}${b.id}`;
             const netWatchA = Math.max(0, leaveForStartB - aStart);
             const missedA = Math.max(0, aEnd - leaveForStartB);
             const canAbortSensibly = netWatchA >= 20;
@@ -880,6 +732,15 @@
       return clashes;
     }
 
+    function getAllClashes() {
+      return ['Fr', 'Sa', 'So'].flatMap(d => {
+        const dayActs = data.acts
+          .filter(a => a.day === d)
+          .map(a => ({ ...a, slot: getActSlot(a) }));
+        return getDayClashes(dayActs);
+      });
+    }
+
     function getLocationBadge(slot) {
       if (!slot || currentVenue === 'NONE') return '';
       const t = getTransferDetails(currentVenue, slot.venue);
@@ -891,31 +752,14 @@
       return `<span class="badge badge-leave">🚶 Los ${leaveAt}</span>`;
     }
 
-    function renderCard(act, dayClashes = [], showTimeHeader = false) {
+    // Discover Card: full exploration + conflict detection & plan building
+    function renderDiscoverCard(act, allClashes) {
       const isMust = userState.ratings[act.id] === 'must';
       const note = userState.notes[act.id] || '';
       const slot = getActSlot(act);
       const isPlaying = playingActId === act.id;
       const q = encodeURIComponent(act.name);
-      const myClashes = dayClashes.filter(c => c.a.id === act.id || c.b.id === act.id);
-
-      let durationLabel = '';
-      if (slot && slot.time && slot.endTime) {
-        const dur = toMinutes(slot.endTime) - toMinutes(slot.time);
-        if (dur > 0) durationLabel = `<span class="duration-muted">(${dur} Min.)</span>`;
-      }
-
-      const timeBarHtml = (showTimeHeader && slot) ? `
-        <div class="card-timebar">
-          <div class="time-pill">
-            🕒 ${slot.time}${slot.endTime ? ' – ' + slot.endTime : ''} ${durationLabel}
-          </div>
-          <div class="venue-pill">
-            📍 ${venueName(slot.venue)}
-            ${getLocationBadge(slot)}
-          </div>
-        </div>
-      ` : '';
+      const myClashes = allClashes.filter(c => c.a.id === act.id || c.b.id === act.id);
 
       const clashAlerts = myClashes.map(c => {
         const isFirst = c.a.id === act.id;
@@ -951,7 +795,7 @@
         return `
           <div class="clash-box">
             <div class="clash-header-row">
-              <div class="clash-title">⚡ Konflikt mit ${other.name} (${other.slot.time} @ ${venueName(other.slot.venue)})</div>
+              <div class="clash-title">⚡ Konflikt mit ${other.name} (${other.slot.time} @${venueName(other.slot.venue)})</div>
               <span class="stress-pill ${stressClass}">${c.stressLabel}</span>
             </div>
             <div class="clash-actions">
@@ -964,21 +808,15 @@
 
       return `
         <div class="card ${isMust ? 'status-must' : ''}">
-          ${timeBarHtml}
           <div class="card-header">
             <div>
               <h3 class="act-title">
-                ${act.name}
-                ${act.isNew ? '<span class="badge badge-new">NEU</span>' : ''}
+                ${act.name}${act.isNew ? '<span class="badge badge-new">NEU</span>' : ''}
                 ${act.underground ? '<span class="badge badge-diy">DIY / Bandcamp</span>' : ''}
-                ${!showTimeHeader ? getLocationBadge(slot) : ''}
               </h3>
-              ${!showTimeHeader ? `
-                <div class="slot-info">
-                  <strong>${act.day} (${act.date.slice(5).split('-').reverse().join('.')}.)</strong>
-                  ${slot ? ` · ${slot.time}${slot.endTime ? '–' + slot.endTime : ''} @ <strong>${venueName(slot.venue)}</strong>${slot.isSim ? ' <em>(Sim)</em>' : ''}` : ' · Uhrzeit & Stage folgen'}
-                </div>
-              ` : ''}
+              <div class="slot-info">
+                <strong>${act.day} (${act.date.slice(5).split('-').reverse().join('.')}.)</strong>${slot ? ` · ${slot.time}${slot.endTime ? '–' + slot.endTime : ''} @ <strong>${venueName(slot.venue)}</strong>${slot.isSim ? ' <em>(Sim)</em>' : ''}` : ' · Uhrzeit & Stage folgen'}
+              </div>
             </div>
           </div>
 
@@ -1003,191 +841,4 @@
           </button>
 
           <input class="note-input" type="text" placeholder="Eigene Notiz (z. B. ‚Klingt wie Boy Harsher‘)..."
-            value="${note.replace(/"/g, '&quot;')}" onchange="setNote('${act.id}', this.value)" />
-        </div>
-      `;
-    }
-
-    function renderDiscover() {
-      const filtered = data.acts.filter(act => {
-        if (dayFilter !== 'ALL' && act.day !== dayFilter) return false;
-        if (statusFilter === 'MUST' && userState.ratings[act.id] !== 'must') return false;
-        if (searchQuery) {
-          const hay = `${act.name} ${(act.genres || []).join(' ')} ${act.vibe}`.toLowerCase();
-          if (!hay.includes(searchQuery.toLowerCase())) return false;
-        }
-        return true;
-      });
-
-      return `
-        <div class="filter-bar">
-          <input class="search-input" type="search" placeholder="Band, Genre (z. B. Darkwave, EBM) oder Vibe suchen..."
-            value="${searchQuery}" oninput="searchQuery = this.value; render();" />
-          <div class="pill-row">
-            ${[['ALL', 'Alle Tage'], ['Fr', 'Fr 12.02.'], ['Sa', 'Sa 13.02.'], ['So', 'So 14.02.']].map(([k, l]) =>
-              `<button class="pill ${dayFilter === k ? 'active' : ''}" onclick="dayFilter='${k}'; render();">${l}</button>`
-            ).join('')}
-          </div>
-          <div class="pill-row">
-            ${[['ALL', 'Alle Acts'], ['MUST', '⭐ Nur Must-Sees']].map(([k, l]) =>
-              `<button class="pill ${statusFilter === k ? 'active' : ''}" onclick="statusFilter='${k}'; render();">${l}</button>`
-            ).join('')}
-          </div>
-        </div>
-        ${filtered.length ? filtered.map(a => renderCard(a, [], false)).join('') : '<div class="empty-state">Keine Acts für diesen Filter gefunden.</div>'}
-      `;
-    }
-
-    function renderTimetable() {
-      const activeDay = dayFilter === 'ALL' ? 'Sa' : dayFilter;
-      const allDayActs = data.acts
-        .filter(a => a.day === activeDay)
-        .map(a => ({ ...a, slot: getActSlot(a) }))
-        .filter(a => a.slot)
-        .sort((a, b) => toMinutes(a.slot.time) - toMinutes(b.slot.time));
-
-      const clashes = getDayClashes(allDayActs);
-      const mustActs = allDayActs.filter(a => userState.ratings[a.id] === 'must');
-      const otherActs = allDayActs.filter(a => userState.ratings[a.id] !== 'must');
-
-      const topControls = `
-        <div class="filter-bar">
-          <div class="pill-row">
-            ${[['Fr', 'Fr 12.02.'], ['Sa', 'Sa 13.02.'], ['So', 'So 14.02.']].map(([k, l]) =>
-              `<button class="pill ${activeDay === k ? 'active' : ''}" onclick="dayFilter='${k}'; render();">${l}</button>`
-            ).join('')}
-          </div>
-          <div class="pill-row">
-            <button class="pill ${timetableFilter === 'ALL' ? 'active' : ''}" onclick="timetableFilter='ALL'; render();">Alle Acts</button>
-            <button class="pill ${timetableFilter === 'MUST' ? 'active' : ''}" onclick="timetableFilter='MUST'; render();">⭐ Nur Must-Sees</button>
-          </div>
-        </div>
-
-        <div class="checkin-bar">
-          <div class="checkin-label">
-            <span>📍 Wo bist du gerade?</span>
-            ${currentVenue !== 'NONE' ? `<a href="#" style="color:var(--accent); text-decoration:none; font-weight:700;" onclick="currentVenue='NONE'; render(); return false;">Zurücksetzen</a>` : ''}
-          </div>
-          <div class="pill-row">
-            ${[
-              ['NONE', 'Alle Orte'],
-              ['paard-main', 'Paard (Basis)'],
-              ['koorenhuis', 'Koorenhuis'],
-              ['grey-space', 'Grey Space'],
-              ['gr8', 'GR8'],
-              ['lutherse', 'Lutheran Church'],
-              ['zwarte-ruiter', 'Zwarte Ruiter']
-            ].map(([id, label]) =>
-              `<button class="pill ${currentVenue === id ? 'loc-active' : ''}" onclick="currentVenue='${id}'; render();">${label}</button>`
-            ).join('')}
-          </div>
-        </div>
-      `;
-
-      if (timetableFilter === 'MUST') {
-        if (!mustActs.length) {
-          return topControls + `<div class="empty-state">Für diesen Tag hast du noch keine Acts als Must-See markiert.</div>`;
-        }
-        return topControls + mustActs.map(a => renderCard(a, clashes, true)).join('');
-      }
-
-      if (!allDayActs.length) {
-        return topControls + `<div class="empty-state">Für diesen Tag sind noch keine Uhrzeiten aktiv. Schalte oben rechts auf <strong>„Zeiten: Vorschau-Sim“</strong>.</div>`;
-      }
-
-      if (mustActs.length && otherActs.length) {
-        return topControls +
-          `<h4 class="section-heading" style="color:var(--gold); margin-top:4px;">⭐ Deine Must-Sees (${mustActs.length})</h4>` +
-          mustActs.map(a => renderCard(a, clashes, true)).join('') +
-          `<h4 class="section-heading" style="color:var(--muted); margin-top:22px; padding-top:14px; border-top:1px solid var(--border);">Weitere Konzerte (${otherActs.length})</h4>` +
-          otherActs.map(a => renderCard(a, clashes, true)).join('');
-      }
-
-      return topControls + allDayActs.map(a => renderCard(a, clashes, true)).join('');
-    }
-
-    function exportICS() {
-      const picks = data.acts.filter(a => userState.ratings[a.id] === 'must');
-      if (!picks.length) {
-        alert('Markiere zuerst mindestens eine Band als Must-See.');
-        return;
-      }
-      let lines = [
-        'BEGIN:VCALENDAR',
-        'VERSION:2.0',
-        'PRODID:-//Grauzone 2027 Guide//DE'
-      ];
-      picks.forEach(act => {
-        const slot = getActSlot(act);
-        const dateClean = act.date.replace(/-/g, '');
-        const startT = (slot ? slot.time : '19:00').replace(':', '') + '00';
-        const endT = (slot && slot.endTime ? slot.endTime : '20:00').replace(':', '') + '00';
-        lines.push(
-          'BEGIN:VEVENT',
-          `UID:${act.id}@grauzone2027`,
-          `DTSTAMP:20261213T120000Z`,
-          `DTSTART:${dateClean}T${startT}`,
-          `DTEND:${dateClean}T${endT}`,
-          `SUMMARY:⭐ ${act.name} (Grauzone)`,
-          `LOCATION:${slot ? venueName(slot.venue) + ', Den Haag' : 'Den Haag'}`,
-          `DESCRIPTION:${(act.genres || []).join(', ')} - ${act.vibe}`,
-          'BEGIN:VALARM',
-          'TRIGGER:-PT45M',
-          'ACTION:DISPLAY',
-          `DESCRIPTION:In 45 Min: ${act.name}`,
-          'END:VALARM',
-          'END:VEVENT'
-        );
-      });
-      lines.push('END:VCALENDAR');
-      const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'grauzone-2027-plan.ics';
-      a.click();
-    }
-
-    function sharePlan() {
-      const payload = btoa(encodeURIComponent(JSON.stringify({ ratings: userState.ratings })));
-      const url = `${window.location.origin}${window.location.pathname}#plan=${payload}`;
-      navigator.clipboard?.writeText(url);
-      alert('Share-Link mit deinen Must-Sees wurde in die Zwischenablage kopiert!');
-    }
-
-    function renderPlan() {
-      const allClashes = ['Fr', 'Sa', 'So'].flatMap(d => {
-        const dayActs = data.acts
-          .filter(a => a.day === d)
-          .map(a => ({ ...a, slot: getActSlot(a) }))
-          .filter(a => a.slot)
-          .sort((a, b) => toMinutes(a.slot.time) - toMinutes(b.slot.time));
-        return getDayClashes(dayActs);
-      });
-
-      const musts = data.acts.filter(a => userState.ratings[a.id] === 'must');
-      return `
-        <div class="card">
-          <h3 class="act-title" style="margin-bottom:8px;">Export & Freunde-Sync</h3>
-          <p class="vibe">Exportiere deine Must-Sees als Kalenderdatei (inkl. 45-Minuten-Vorab-Alarm) oder teile deinen Link mit Freunden.</p>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-play" onclick="exportICS()">📅 Kalender-Export (.ics)</button>
-            <button class="btn" onclick="sharePlan()">🔗 Plan-Link kopieren</button>
-          </div>
-        </div>
-        <h4 class="section-heading" style="color:var(--gold);">⭐ Meine Must-Sees (${musts.length})</h4>
-        ${musts.length ? musts.map(a => renderCard(a, allClashes, false)).join('') : '<div class="empty-state">Noch keine Must-Sees markiert.</div>'}
-      `;
-    }
-
-    function render() {
-      if (!data) return;
-      const app = document.getElementById('app');
-      if (currentTab === 'discover') app.innerHTML = renderDiscover();
-      if (currentTab === 'timetable') app.innerHTML = renderTimetable();
-      if (currentTab === 'plan') app.innerHTML = renderPlan();
-    }
-
-    init();
-  </script>
-</body>
-</html>
+            value="${note.replace(/"/g, '&
