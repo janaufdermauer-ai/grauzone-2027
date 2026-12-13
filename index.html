@@ -297,15 +297,22 @@
       border: 1px solid var(--accent);
       color: #fff;
     }
+    .clash-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: flex-start;
+    }
     .abort-highlight {
-      margin-bottom: 10px;
-      padding: 9px 11px;
-      border-radius: 9px;
-      background: rgba(139, 92, 246, 0.24);
-      border: 1px solid rgba(139, 92, 246, 0.55);
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(139, 92, 246, 0.25);
+      border: 1.5px solid rgba(139, 92, 246, 0.6);
       color: #f3e8ff;
       font-size: 0.9rem;
       line-height: 1.45;
+      cursor: pointer;
     }
 
     /* Audio & Links */
@@ -340,10 +347,11 @@
       background: var(--accent);
       color: #fff;
     }
-    .btn-abort-active {
-      background: rgba(139, 92, 246, 0.28);
-      border-color: #8b5cf6;
-      color: #f3e8ff;
+    .btn-danger {
+      background: rgba(225, 29, 72, 0.24);
+      border: 1.5px solid var(--accent);
+      color: #fecdd3;
+      font-weight: 700;
     }
 
     /* Dedicated Must-See Toggle Button */
@@ -907,24 +915,26 @@
           ? 'stress-impossible'
           : (c.stressLevel === 'HIGH' ? 'stress-high' : 'stress-mod');
 
-        let abortHtml = '';
-        if (c.abortPlanned && c.canAbortSensibly) {
-          const headline = isFirst
-            ? `Abbruch um <strong>${c.leaveForStartB} Uhr</strong> geplant Richtung <strong>${venueName(c.b.slot.venue)}</strong> (${c.b.name})`
-            : `Abbruch bei ${c.a.name} um <strong>${c.leaveForStartB} Uhr</strong> geplant Richtung <strong>${venueName(c.b.slot.venue)}</strong> (${c.b.name})`;
+        let abortSectionHtml = '';
+        if (c.canAbortSensibly) {
+          if (c.abortPlanned) {
+            const headline = isFirst
+              ? `Abbruch um <strong>${c.leaveForStartB} Uhr</strong> geplant Richtung <strong>${venueName(c.b.slot.venue)}</strong> (${c.b.name})`
+              : `Abbruch bei ${c.a.name} um <strong>${c.leaveForStartB} Uhr</strong> geplant Richtung <strong>${venueName(c.b.slot.venue)}</strong> (${c.b.name})`;
 
-          abortHtml = `
-            <div class="abort-highlight">
-              ${headline}
-            </div>
-          `;
+            abortSectionHtml = `
+              <div class="abort-highlight" onclick="toggleAbort('${c.pairKey}')" title="Tippen zum Aufheben">
+                ${headline}
+              </div>
+            `;
+          } else {
+            abortSectionHtml = `
+              <button class="btn" onclick="toggleAbort('${c.pairKey}')">
+                Abbruch um ${c.leaveForStartB} planen
+              </button>
+            `;
+          }
         }
-
-        const abortBtnHtml = c.canAbortSensibly ? `
-          <button class="btn ${c.abortPlanned ? 'btn-abort-active' : ''}" onclick="toggleAbort('${c.pairKey}')">
-            ${c.abortPlanned ? `Abbruch um ${c.leaveForStartB} geplant` : `Abbruch um ${c.leaveForStartB} planen`}
-          </button>
-        ` : '';
 
         return `
           <div class="clash-box">
@@ -932,10 +942,9 @@
               <div class="clash-title">⚡ Konflikt mit ${other.name} (${other.slot.time} @ ${venueName(other.slot.venue)})</div>
               <span class="stress-pill ${stressClass}">${c.stressLabel}</span>
             </div>
-            ${abortHtml}
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button class="btn" onclick="unmarkAct('${other.id}')">${other.name} streichen</button>
-              ${abortBtnHtml}
+            <div class="clash-actions">
+              ${abortSectionHtml}
+              <button class="btn btn-danger" onclick="unmarkAct('${other.id}')">✕ ${other.name} streichen</button>
             </div>
           </div>
         `;
@@ -1026,11 +1035,8 @@
         .sort((a, b) => toMinutes(a.slot.time) - toMinutes(b.slot.time));
 
       const clashes = getDayClashes(allDayActs);
-
-      const visibleDayActs = allDayActs.filter(a => {
-        if (timetableFilter === 'MUST') return userState.ratings[a.id] === 'must';
-        return true;
-      });
+      const mustActs = allDayActs.filter(a => userState.ratings[a.id] === 'must');
+      const otherActs = allDayActs.filter(a => userState.ratings[a.id] !== 'must');
 
       const topControls = `
         <div class="filter-bar">
@@ -1066,13 +1072,26 @@
         </div>
       `;
 
-      if (!visibleDayActs.length) {
-        return topControls + `<div class="empty-state">${timetableFilter === 'MUST'
-          ? 'Für diesen Tag hast du noch keine Acts als Must-See markiert.'
-          : 'Für diesen Tag sind noch keine Uhrzeiten aktiv. Schalte oben rechts auf <strong>„Zeiten: Vorschau-Sim“</strong>.'}</div>`;
+      if (timetableFilter === 'MUST') {
+        if (!mustActs.length) {
+          return topControls + `<div class="empty-state">Für diesen Tag hast du noch keine Acts als Must-See markiert.</div>`;
+        }
+        return topControls + mustActs.map(a => renderCard(a, clashes, true)).join('');
       }
 
-      return topControls + visibleDayActs.map(a => renderCard(a, clashes, true)).join('');
+      if (!allDayActs.length) {
+        return topControls + `<div class="empty-state">Für diesen Tag sind noch keine Uhrzeiten aktiv. Schalte oben rechts auf <strong>„Zeiten: Vorschau-Sim“</strong>.</div>`;
+      }
+
+      if (mustActs.length && otherActs.length) {
+        return topControls +
+          `<h4 class="section-heading" style="color:var(--gold); margin-top:4px;">⭐ Deine Must-Sees (${mustActs.length})</h4>` +
+          mustActs.map(a => renderCard(a, clashes, true)).join('') +
+          `<h4 class="section-heading" style="color:var(--muted); margin-top:22px; padding-top:14px; border-top:1px solid var(--border);">Weitere Konzerte (${otherActs.length})</h4>` +
+          otherActs.map(a => renderCard(a, clashes, true)).join('');
+      }
+
+      return topControls + allDayActs.map(a => renderCard(a, clashes, true)).join('');
     }
 
     function exportICS() {
