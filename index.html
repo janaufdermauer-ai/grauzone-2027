@@ -844,13 +844,12 @@
             const pairKey = `${a.id}|${b.id}`;
             const netWatchA = Math.max(0, leaveForStartB - aStart);
             const missedA = Math.max(0, aEnd - leaveForStartB);
-            const canAbortSensibly = netWatchA >= 20;
             const hasExtraLogistics = transfer.lockerMins > 0 || transfer.hangMins > 0;
 
             let stressLevel = 'MOD';
             let stressLabel = '🟡 Moderater Stress';
 
-            if (!canAbortSensibly) {
+            if (netWatchA < 20) {
               stressLevel = 'IMPOSSIBLE';
               stressLabel = '⛔ Direkter Clash';
             } else if (missedA <= 10 && netWatchA >= 25) {
@@ -864,6 +863,9 @@
               stressLabel = '🔴 Hoher Stress';
             }
 
+            // Abbruch wird nur bei wenig oder moderatem Stress angeboten – bei hohem Stress oder direktem Clash nicht
+            const canAbortSensibly = stressLevel === 'LOW' || stressLevel === 'MOD';
+
             clashes.push({
               a, b, transfer, pairKey,
               netWatchA,
@@ -871,7 +873,7 @@
               canAbortSensibly,
               stressLevel,
               stressLabel,
-              abortPlanned: !!userState.aborts[pairKey],
+              abortPlanned: canAbortSensibly && !!userState.aborts[pairKey],
               leaveForStartB: formatMinutes(leaveForStartB),
               arriveForStartB: formatMinutes(targetArriveStartB)
             });
