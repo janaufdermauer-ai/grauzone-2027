@@ -10,34 +10,35 @@
   <style>
     :root {
       --bg: #09090b;
-      --surface: #121216;
-      --surface-2: #1a1a20;
-      --border: #272730;
-      --text: #f4f4f6;
-      --muted: #9ca3af;
+      --surface: #131318;
+      --surface-2: #1c1c24;
+      --border: #2c2c38;
+      --text: #f8f8fa;
+      --muted: #b6b6c4;
       --accent: #e11d48;
-      --accent-soft: rgba(225, 29, 72, 0.16);
+      --accent-soft: rgba(225, 29, 72, 0.18);
       --gold: #f59e0b;
       --blue: #38bdf8;
       --green: #10b981;
     }
+    html { font-size: 16px; }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 135px;
-      line-height: 1.45;
+      padding-bottom: 145px;
+      line-height: 1.5;
     }
     header {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(9, 9, 11, 0.94);
+      background: rgba(9, 9, 11, 0.95);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: 11px 16px;
+      padding: 12px 16px;
     }
     .header-top {
       display: flex;
@@ -47,17 +48,17 @@
     }
     .brand {
       font-weight: 800;
-      letter-spacing: 0.08em;
-      font-size: 1.05rem;
+      letter-spacing: 0.06em;
+      font-size: 1.2rem;
       display: flex;
       align-items: center;
       gap: 8px;
     }
     .brand span { color: var(--accent); }
     .meta-line {
-      font-size: 0.74rem;
+      font-size: 0.84rem;
       color: var(--muted);
-      margin-top: 3px;
+      margin-top: 4px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -66,8 +67,9 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text);
-      font-size: 0.72rem;
-      padding: 4px 9px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 11px;
       border-radius: 999px;
       cursor: pointer;
       display: inline-flex;
@@ -85,23 +87,24 @@
     .filter-bar {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      margin-bottom: 12px;
+      gap: 10px;
+      margin-bottom: 14px;
     }
     .search-input {
       width: 100%;
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       color: var(--text);
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 0.9rem;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 1rem;
       outline: none;
     }
+    .search-input::placeholder { color: var(--muted); }
     .search-input:focus { border-color: var(--accent); }
     .pill-row {
       display: flex;
-      gap: 6px;
+      gap: 8px;
       overflow-x: auto;
       padding-bottom: 2px;
       scrollbar-width: none;
@@ -112,9 +115,9 @@
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--muted);
-      padding: 6px 11px;
+      padding: 8px 14px;
       border-radius: 999px;
-      font-size: 0.76rem;
+      font-size: 0.86rem;
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
@@ -125,49 +128,55 @@
       border-color: var(--text);
     }
     .pill.loc-active {
-      background: rgba(16, 185, 129, 0.2);
+      background: rgba(16, 185, 129, 0.22);
       border-color: var(--green);
       color: #6ee7b7;
+    }
+    .pill.buf-active {
+      background: rgba(139, 92, 246, 0.24);
+      border-color: #8b5cf6;
+      color: #ddd6fe;
     }
 
     /* Location Check-in Box */
     .checkin-bar {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 9px 11px;
-      margin-bottom: 14px;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 16px;
     }
     .checkin-label {
-      font-size: 0.72rem;
+      font-size: 0.84rem;
       color: var(--muted);
       font-weight: 600;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
       display: flex;
       justify-content: space-between;
+      align-items: center;
     }
 
     /* Cards with full perimeter priority borders */
     .card {
       background: var(--surface);
       border: 1.5px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
       transition: opacity 0.2s, border-color 0.2s, background 0.2s;
     }
     .card.status-must {
       border: 2px solid var(--gold);
-      background: linear-gradient(180deg, rgba(245, 158, 11, 0.08) 0%, var(--surface) 100%);
-      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.14);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.1) 0%, var(--surface) 100%);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.16);
     }
     .card.status-maybe {
       border: 2px solid var(--blue);
-      background: linear-gradient(180deg, rgba(56, 189, 248, 0.07) 0%, var(--surface) 100%);
-      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.14);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.09) 0%, var(--surface) 100%);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.16);
     }
     .card.status-hide {
-      opacity: 0.42;
+      opacity: 0.45;
       border: 1.5px solid var(--border);
     }
 
@@ -176,15 +185,15 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      padding-bottom: 8px;
-      margin-bottom: 8px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      font-size: 0.77rem;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.92rem;
       flex-wrap: wrap;
     }
     .time-pill {
       font-weight: 700;
-      color: #f4f4f6;
+      color: var(--text);
       font-variant-numeric: tabular-nums;
       display: inline-flex;
       align-items: center;
@@ -193,11 +202,11 @@
     .duration-muted {
       color: var(--muted);
       font-weight: 500;
-      font-size: 0.72rem;
+      font-size: 0.84rem;
     }
     .venue-pill {
       font-weight: 700;
-      color: #e4e4e7;
+      color: var(--text);
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -210,102 +219,114 @@
       gap: 10px;
     }
     .act-title {
-      font-size: 1.1rem;
-      font-weight: 750;
+      font-size: 1.28rem;
+      font-weight: 800;
+      line-height: 1.25;
       margin: 0;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       flex-wrap: wrap;
     }
     .badge {
-      font-size: 0.65rem;
+      font-size: 0.75rem;
       font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 5px;
+      padding: 3px 8px;
+      border-radius: 6px;
       text-transform: uppercase;
       letter-spacing: 0.03em;
     }
     .badge-new { background: var(--accent); color: #fff; }
-    .badge-diy { background: #3f3f46; color: #e4e4e7; }
-    .badge-here { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
-    .badge-walk { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .badge-diy { background: #3f3f46; color: #f4f4f5; }
+    .badge-here { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); }
+    .badge-walk { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
     .slot-info {
-      font-size: 0.76rem;
+      font-size: 0.88rem;
       color: var(--muted);
-      margin-top: 3px;
+      margin-top: 5px;
     }
-    .slot-info strong { color: #e4e4e7; }
+    .slot-info strong { color: var(--text); }
     .genres {
       display: flex;
       flex-wrap: wrap;
-      gap: 5px;
-      margin: 9px 0;
+      gap: 6px;
+      margin: 11px 0;
     }
     .genre-tag {
       background: var(--surface-2);
       border: 1px solid var(--border);
-      color: #d4d4d8;
-      font-size: 0.72rem;
-      padding: 2px 8px;
-      border-radius: 6px;
+      color: #e4e4ec;
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 7px;
     }
     .vibe {
-      font-size: 0.85rem;
-      color: #d4d4d8;
-      margin: 0 0 11px 0;
+      font-size: 0.98rem;
+      line-height: 1.52;
+      color: #ececf2;
+      margin: 0 0 13px 0;
     }
 
     /* Inline Clash Box inside Card */
     .clash-box {
-      background: rgba(225, 29, 72, 0.12);
-      border: 1px solid rgba(225, 29, 72, 0.48);
-      border-radius: 10px;
-      padding: 10px 11px;
-      margin: 10px 0;
+      background: rgba(225, 29, 72, 0.14);
+      border: 1.5px solid rgba(225, 29, 72, 0.55);
+      border-radius: 12px;
+      padding: 12px;
+      margin: 12px 0;
     }
     .clash-title {
-      font-weight: 700;
-      font-size: 0.82rem;
+      font-weight: 750;
+      font-size: 0.94rem;
       color: #fda4af;
-      margin-bottom: 3px;
+      margin-bottom: 4px;
     }
     .clash-desc {
-      font-size: 0.76rem;
-      color: #e4e4e7;
-      margin-bottom: 8px;
+      font-size: 0.88rem;
+      color: #f4f4f6;
+      margin-bottom: 10px;
     }
     .split-highlight {
-      margin-top: 5px;
-      padding: 5px 8px;
-      border-radius: 6px;
-      background: rgba(139, 92, 246, 0.2);
-      border: 1px solid rgba(139, 92, 246, 0.45);
-      color: #ddd6fe;
-      font-weight: 600;
+      margin-top: 8px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: rgba(139, 92, 246, 0.24);
+      border: 1px solid rgba(139, 92, 246, 0.55);
+      color: #f3e8ff;
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+    .split-sub {
+      display: block;
+      font-size: 0.82rem;
+      color: #d8b4fe;
+      margin-top: 2px;
+      font-weight: 500;
     }
 
     /* Audio & Links */
     .audio-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 8px;
       align-items: center;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
     .btn {
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 0.76rem;
+      padding: 9px 12px;
+      min-height: 40px;
+      border-radius: 10px;
+      font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
     }
     .btn-play {
       background: var(--accent-soft);
@@ -316,48 +337,55 @@
       background: var(--accent);
       color: #fff;
     }
+    .btn-split-active {
+      background: rgba(139, 92, 246, 0.25);
+      border-color: #8b5cf6;
+      color: #ede9fe;
+    }
 
     /* Priority buttons */
     .prio-row {
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
-      gap: 6px;
+      gap: 8px;
     }
     .prio-btn {
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--muted);
-      padding: 7px 6px;
-      border-radius: 8px;
-      font-size: 0.76rem;
-      font-weight: 600;
+      padding: 10px 8px;
+      min-height: 42px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
       cursor: pointer;
       text-align: center;
     }
-    .prio-btn.active-must { background: rgba(245, 158, 11, 0.2); border-color: var(--gold); color: #fcd34d; }
-    .prio-btn.active-maybe { background: rgba(56, 189, 248, 0.2); border-color: var(--blue); color: #7dd3fc; }
-    .prio-btn.active-hide { background: rgba(239, 68, 68, 0.16); border-color: #ef4444; color: #fca5a5; }
+    .prio-btn.active-must { background: rgba(245, 158, 11, 0.22); border-color: var(--gold); color: #fcd34d; }
+    .prio-btn.active-maybe { background: rgba(56, 189, 248, 0.22); border-color: var(--blue); color: #7dd3fc; }
+    .prio-btn.active-hide { background: rgba(239, 68, 68, 0.18); border-color: #ef4444; color: #fca5a5; }
 
     .note-input {
       width: 100%;
-      margin-top: 8px;
-      background: #0d0d10;
+      margin-top: 10px;
+      background: #0d0d11;
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 6px 9px;
-      border-radius: 7px;
-      font-size: 0.76rem;
+      padding: 9px 11px;
+      border-radius: 9px;
+      font-size: 1rem;
     }
+    .note-input::placeholder { color: #8e8e9e; font-size: 0.88rem; }
 
     /* Sticky Audio Player */
     .player-bar {
       position: fixed;
-      bottom: 62px;
+      bottom: 68px;
       left: 0;
       right: 0;
-      background: #16161c;
-      border-top: 1px solid var(--accent);
-      padding: 8px 14px;
+      background: #17171f;
+      border-top: 1.5px solid var(--accent);
+      padding: 10px 14px;
       display: none;
       align-items: center;
       justify-content: space-between;
@@ -372,22 +400,22 @@
       min-width: 0;
     }
     .player-art {
-      width: 38px;
-      height: 38px;
-      border-radius: 6px;
+      width: 42px;
+      height: 42px;
+      border-radius: 7px;
       object-fit: cover;
       background: #272730;
     }
     .player-text { min-width: 0; }
     .player-track {
-      font-size: 0.8rem;
+      font-size: 0.92rem;
       font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .player-sub {
-      font-size: 0.7rem;
+      font-size: 0.8rem;
       color: var(--muted);
     }
 
@@ -397,8 +425,8 @@
       bottom: 0;
       left: 0;
       right: 0;
-      height: 62px;
-      background: rgba(9, 9, 11, 0.96);
+      height: 68px;
+      background: rgba(9, 9, 11, 0.97);
       backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
       display: grid;
@@ -409,26 +437,32 @@
       background: none;
       border: none;
       color: var(--muted);
-      font-size: 0.74rem;
-      font-weight: 600;
+      font-size: 0.82rem;
+      font-weight: 700;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
+      gap: 4px;
       cursor: pointer;
     }
     .nav-btn.active { color: var(--accent); }
-    .nav-icon { font-size: 1.15rem; }
+    .nav-icon { font-size: 1.3rem; }
+
+    .section-heading {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin: 18px 4px 10px;
+    }
 
     .empty-state {
       text-align: center;
-      padding: 28px 16px;
+      padding: 30px 16px;
       color: var(--muted);
-      font-size: 0.86rem;
+      font-size: 0.95rem;
       background: var(--surface);
       border: 1px dashed var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
     }
   </style>
 </head>
@@ -480,7 +514,7 @@
     let currentTab = 'discover';
     let dayFilter = 'ALL';
     let statusFilter = 'VISIBLE';
-    let timetableFilter = 'ALL_ACTIVE'; // 'ALL_ACTIVE' or 'PICKS_ONLY'
+    let timetableFilter = 'ALL_ACTIVE';
     let currentVenue = 'NONE';
     let searchQuery = '';
     let useSimTimes = true;
@@ -601,8 +635,18 @@
       saveState();
     }
 
-    function toggleSplit(pairKey) {
-      userState.splits[pairKey] = !userState.splits[pairKey];
+    function toggleSplit(pairKey, defaultMode) {
+      if (userState.splits[pairKey]) {
+        delete userState.splits[pairKey];
+      } else {
+        userState.splits[pairKey] = defaultMode;
+      }
+      saveState();
+      render();
+    }
+
+    function setSplitMode(pairKey, mode) {
+      userState.splits[pairKey] = mode;
       saveState();
       render();
     }
@@ -684,6 +728,7 @@
     function getDayClashes(dayActs) {
       const marked = dayActs.filter(a => ['must', 'maybe'].includes(userState.ratings[a.id]));
       const clashes = [];
+
       for (let i = 0; i < marked.length; i++) {
         for (let j = i + 1; j < marked.length; j++) {
           const a = marked[i], b = marked[j];
@@ -691,23 +736,38 @@
           const aEnd = a.slot.endTime ? toMinutes(a.slot.endTime) : aStart + 50;
           const bStart = toMinutes(b.slot.time);
           const bEnd = b.slot.endTime ? toMinutes(b.slot.endTime) : bStart + 50;
-          const walk = walkTime(a.slot.venue, b.slot.venue);
 
-          if (bStart < aEnd + walk) {
+          const sameBuilding = isSameComplex(a.slot.venue, b.slot.venue);
+          const walk = walkTime(a.slot.venue, b.slot.venue);
+          // 10 Min. Puffer im selben Haus, 15 Min. bei Venue-Wechsel (Jacke/Garderobe/Einlass)
+          const buffer = sameBuilding ? 10 : 15;
+
+          const targetArriveStartB = bStart - buffer;
+          const leaveForStartB = targetArriveStartB - walk;
+
+          if (leaveForStartB < aEnd) {
             const pairKey = `${a.id}|${b.id}`;
-            const overlapStart = Math.max(aStart, bStart);
-            const overlapEnd = Math.min(aEnd, bEnd);
-            const switchTarget = overlapEnd > overlapStart
-              ? Math.floor((overlapStart + overlapEnd) / 2)
-              : bStart;
-            const leaveTime = formatMinutes(switchTarget - Math.ceil(walk / 2));
-            const arriveTime = formatMinutes(switchTarget + Math.floor(walk / 2));
+            const canCatchStartB = leaveForStartB >= aStart + 15;
+
+            const windowEnd = Math.max(aEnd, bEnd);
+            const halfLeave = Math.floor((aStart + windowEnd - walk) / 2);
+            const halfArrive = halfLeave + walk;
+
+            const savedVal = userState.splits[pairKey];
+            const activeMode = savedVal === true
+              ? (canCatchStartB ? 'START' : 'HALF')
+              : (savedVal || null);
 
             clashes.push({
-              a, b, walk, pairKey,
-              isSplit: !!userState.splits[pairKey],
-              leaveTime,
-              arriveTime
+              a, b, walk, buffer, sameBuilding, pairKey,
+              canCatchStartB,
+              activeMode,
+              defaultMode: canCatchStartB ? 'START' : 'HALF',
+              leaveForStartB: formatMinutes(leaveForStartB),
+              arriveForStartB: formatMinutes(targetArriveStartB),
+              halfLeave: formatMinutes(halfLeave),
+              halfArrive: formatMinutes(halfArrive),
+              isTightBackToBack: bStart >= aEnd
             });
           }
         }
@@ -754,21 +814,59 @@
       const clashAlerts = myClashes.map(c => {
         const isFirst = c.a.id === act.id;
         const other = isFirst ? c.b : c.a;
-        const splitInfo = c.isSplit
-          ? (isFirst
-              ? `<div class="split-highlight">✂️ Split aktiv: Gegen <strong>${c.leaveTime} Uhr</strong> losgehen (Ankunft bei ${other.name} ca. ${c.arriveTime})</div>`
-              : `<div class="split-highlight">✂️ Split aktiv: Bei ${other.name} gegen <strong>${c.leaveTime} Uhr</strong> losgehen (Ankunft hier ca. ${c.arriveTime})</div>`)
-          : '';
+
+        let splitHtml = '';
+        if (c.activeMode) {
+          const isStartMode = c.activeMode === 'START';
+          const leaveT = isStartMode ? c.leaveForStartB : c.halfLeave;
+          const arriveT = isStartMode ? c.arriveForStartB : c.halfArrive;
+          const modeNote = isStartMode
+            ? (c.sameBuilding
+                ? `Ankunft an der Stage um <strong>${arriveT} Uhr</strong> (${c.buffer} Min. vor Start)`
+                : `Ankunft an der Venue um <strong>${arriveT} Uhr</strong> (${c.buffer} Min. für Jacke & Einlass)`)
+            : `50/50 Set-Split · Ankunft bei ${c.b.name} ca. <strong>${arriveT} Uhr</strong>`;
+
+          const headline = isFirst
+            ? `✂️ Aufbruch um <strong>${leaveT} Uhr</strong> Richtung ${venueName(c.b.slot.venue)}`
+            : `✂️ Bei ${c.a.name} um <strong>${leaveT} Uhr</strong> losgehen`;
+
+          const modeSwitcher = c.canCatchStartB ? `
+            <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
+              <button class="pill ${isStartMode ? 'buf-active' : ''}" style="padding:5px 10px; font-size:0.78rem;"
+                onclick="setSplitMode('${c.pairKey}', 'START')">Pünktlich zu ${c.b.name} (${c.leaveForStartB})</button>
+              <button class="pill ${!isStartMode ? 'buf-active' : ''}" style="padding:5px 10px; font-size:0.78rem;"
+                onclick="setSplitMode('${c.pairKey}', 'HALF')">50/50 Split (${c.halfLeave})</button>
+            </div>
+          ` : '';
+
+          splitHtml = `
+            <div class="split-highlight">
+              ${headline}
+              <span class="split-sub">${modeNote}</span>
+              ${modeSwitcher}
+            </div>
+          `;
+        }
+
+        const clashHeader = c.isTightBackToBack
+          ? `⚡ Knapper Wechsel zu ${other.name} (${other.slot.time} @ ${venueName(other.slot.venue)})`
+          : `⚡ Überschneidung mit ${other.name} (${other.slot.time} @ ${venueName(other.slot.venue)})`;
+
+        const logisticsText = c.sameBuilding
+          ? `Selbe Location · <strong>${c.buffer} Min.</strong> Puffer vor Start eingeplant`
+          : `Fußweg: <strong>${c.walk} Min.</strong> + <strong>${c.buffer} Min.</strong> Puffer (Jacke & Einlass)`;
 
         return `
           <div class="clash-box">
-            <div class="clash-title">⚡ Clash mit ${other.name} (${other.slot.time} @ ${venueName(other.slot.venue)})</div>
+            <div class="clash-title">${clashHeader}</div>
             <div class="clash-desc">
-              Fußweg zwischen den Venues: <strong>${c.walk} Min.</strong>
-              ${splitInfo}
+              ${logisticsText}
+              ${splitHtml}
             </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button class="btn" onclick="toggleSplit('${c.pairKey}')">${c.isSplit ? '✓ Split aktiv' : '✂️ Set splitten'}</button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn ${c.activeMode ? 'btn-split-active' : ''}" onclick="toggleSplit('${c.pairKey}', '${c.defaultMode}')">
+                ${c.activeMode ? '✓ Wechsel geplant' : '✂️ Wechsel / Split planen'}
+              </button>
               <button class="btn" onclick="setRating('${other.id}', 'hide')">${other.name} streichen</button>
             </div>
           </div>
@@ -889,7 +987,7 @@
         <div class="checkin-bar">
           <div class="checkin-label">
             <span>📍 Wo bist du gerade?</span>
-            ${currentVenue !== 'NONE' ? `<a href="#" style="color:var(--accent); text-decoration:none;" onclick="currentVenue='NONE'; render(); return false;">Zurücksetzen</a>` : ''}
+            ${currentVenue !== 'NONE' ? `<a href="#" style="color:var(--accent); text-decoration:none; font-weight:700;" onclick="currentVenue='NONE'; render(); return false;">Zurücksetzen</a>` : ''}
           </div>
           <div class="pill-row">
             ${[
@@ -975,9 +1073,9 @@
             <button class="btn" onclick="sharePlan()">🔗 Plan-Link kopieren</button>
           </div>
         </div>
-        <h4 style="margin:14px 4px 8px; color:var(--gold);">⭐ Must-Sees (${musts.length})</h4>
+        <h4 class="section-heading" style="color:var(--gold);">⭐ Must-Sees (${musts.length})</h4>
         ${musts.length ? musts.map(a => renderCard(a, [], false)).join('') : '<div class="empty-state">Noch keine Must-Sees markiert.</div>'}
-        <h4 style="margin:14px 4px 8px; color:var(--blue);">👀 Spontan / Klingt gut (${maybes.length})</h4>
+        <h4 class="section-heading" style="color:var(--blue);">👀 Spontan / Klingt gut (${maybes.length})</h4>
         ${maybes.length ? maybes.map(a => renderCard(a, [], false)).join('') : '<div class="empty-state">Noch keine Spontan-Acts markiert.</div>'}
       `;
     }
