@@ -1149,3 +1149,41 @@
 
     function renderPlan() {
       const allClashes = ['Fr', 'Sa', 'So'].flatMap(d => {
+        const dayActs = data.acts
+          .filter(a => a.day === d && userState.ratings[a.id] !== 'hide')
+          .map(a => ({ ...a, slot: getActSlot(a) }))
+          .filter(a => a.slot)
+          .sort((a, b) => toMinutes(a.slot.time) - toMinutes(b.slot.time));
+        return getDayClashes(dayActs);
+      });
+
+      const musts = data.acts.filter(a => userState.ratings[a.id] === 'must');
+      const maybes = data.acts.filter(a => userState.ratings[a.id] === 'maybe');
+      return `
+        <div class="card">
+          <h3 class="act-title" style="margin-bottom:8px;">Export & Freunde-Sync</h3>
+          <p class="vibe">Exportiere deine Auswahl als Kalenderdatei (inkl. 45-Minuten-Vorab-Alarm) oder teile deinen Link mit Freunden.</p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-play" onclick="exportICS()">📅 Kalender-Export (.ics)</button>
+            <button class="btn" onclick="sharePlan()">🔗 Plan-Link kopieren</button>
+          </div>
+        </div>
+        <h4 class="section-heading" style="color:var(--gold);">⭐ Must-Sees (${musts.length})</h4>
+        ${musts.length ? musts.map(a => renderCard(a, allClashes, false)).join('') : '<div class="empty-state">Noch keine Must-Sees markiert.</div>'}
+        <h4 class="section-heading" style="color:var(--blue);">👀 Spontan / Klingt gut (${maybes.length})</h4>
+        ${maybes.length ? maybes.map(a => renderCard(a, allClashes, false)).join('') : '<div class="empty-state">Noch keine Spontan-Acts markiert.</div>'}
+      `;
+    }
+
+    function render() {
+      if (!data) return;
+      const app = document.getElementById('app');
+      if (currentTab === 'discover') app.innerHTML = renderDiscover();
+      if (currentTab === 'timetable') app.innerHTML = renderTimetable();
+      if (currentTab === 'plan') app.innerHTML = renderPlan();
+    }
+
+    init();
+  </script>
+</body>
+</html>
