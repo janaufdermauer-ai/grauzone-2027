@@ -358,9 +358,9 @@
       color: #fff;
     }
     .btn-abort-active {
-      background: rgba(139, 92, 246, 0.25);
+      background: rgba(139, 92, 246, 0.28);
       border-color: #8b5cf6;
-      color: #ede9fe;
+      color: #f3e8ff;
     }
 
     /* Priority buttons */
@@ -723,6 +723,20 @@
       } else {
         userState.ratings[id] = val;
       }
+      if (!['must', 'maybe'].includes(userState.ratings[id])) {
+        Object.keys(userState.aborts).forEach(k => {
+          if (k.split('|').includes(id)) delete userState.aborts[k];
+        });
+      }
+      saveState();
+      render();
+    }
+
+    function unmarkAct(id) {
+      delete userState.ratings[id];
+      Object.keys(userState.aborts).forEach(k => {
+        if (k.split('|').includes(id)) delete userState.aborts[k];
+      });
       saveState();
       render();
     }
@@ -911,8 +925,8 @@
         let abortHtml = '';
         if (c.abortPlanned && c.canAbortSensibly) {
           const headline = isFirst
-            ? `🚪 Konzertabbruch um <strong>${c.leaveForStartB} Uhr</strong> Richtung ${venueName(c.b.slot.venue)}`
-            : `🚪 Bei ${c.a.name} um <strong>${c.leaveForStartB} Uhr</strong> abbrechen`;
+            ? `Konzertabbruch um <strong>${c.leaveForStartB} Uhr</strong> Richtung ${venueName(c.b.slot.venue)}`
+            : `Bei ${c.a.name} um <strong>${c.leaveForStartB} Uhr</strong> abbrechen`;
 
           abortHtml = `
             <div class="abort-highlight">
@@ -924,7 +938,7 @@
 
         const abortBtnHtml = c.canAbortSensibly ? `
           <button class="btn ${c.abortPlanned ? 'btn-abort-active' : ''}" onclick="toggleAbort('${c.pairKey}')">
-            ${c.abortPlanned ? `✓ Abbruch ${c.leaveForStartB} geplant` : `🚪 Abbruch um ${c.leaveForStartB} planen`}
+            ${c.abortPlanned ? `Abbruch um ${c.leaveForStartB} geplant` : `Abbruch um ${c.leaveForStartB} planen`}
           </button>
         ` : '';
 
@@ -936,8 +950,7 @@
             </div>
             ${abortHtml}
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button class="btn" onclick="setRating('${other.id}', 'hide')">✕ ${other.name} streichen</button>
-              <button class="btn" onclick="setRating('${act.id}', 'hide')">✕ ${act.name} streichen</button>
+              <button class="btn" onclick="unmarkAct('${other.id}')">${other.name} streichen</button>
               ${abortBtnHtml}
             </div>
           </div>
@@ -1136,41 +1149,3 @@
 
     function renderPlan() {
       const allClashes = ['Fr', 'Sa', 'So'].flatMap(d => {
-        const dayActs = data.acts
-          .filter(a => a.day === d && userState.ratings[a.id] !== 'hide')
-          .map(a => ({ ...a, slot: getActSlot(a) }))
-          .filter(a => a.slot)
-          .sort((a, b) => toMinutes(a.slot.time) - toMinutes(b.slot.time));
-        return getDayClashes(dayActs);
-      });
-
-      const musts = data.acts.filter(a => userState.ratings[a.id] === 'must');
-      const maybes = data.acts.filter(a => userState.ratings[a.id] === 'maybe');
-      return `
-        <div class="card">
-          <h3 class="act-title" style="margin-bottom:8px;">Export & Freunde-Sync</h3>
-          <p class="vibe">Exportiere deine Auswahl als Kalenderdatei (inkl. 45-Minuten-Vorab-Alarm) oder teile deinen Link mit Freunden.</p>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-play" onclick="exportICS()">📅 Kalender-Export (.ics)</button>
-            <button class="btn" onclick="sharePlan()">🔗 Plan-Link kopieren</button>
-          </div>
-        </div>
-        <h4 class="section-heading" style="color:var(--gold);">⭐ Must-Sees (${musts.length})</h4>
-        ${musts.length ? musts.map(a => renderCard(a, allClashes, false)).join('') : '<div class="empty-state">Noch keine Must-Sees markiert.</div>'}
-        <h4 class="section-heading" style="color:var(--blue);">👀 Spontan / Klingt gut (${maybes.length})</h4>
-        ${maybes.length ? maybes.map(a => renderCard(a, allClashes, false)).join('') : '<div class="empty-state">Noch keine Spontan-Acts markiert.</div>'}
-      `;
-    }
-
-    function render() {
-      if (!data) return;
-      const app = document.getElementById('app');
-      if (currentTab === 'discover') app.innerHTML = renderDiscover();
-      if (currentTab === 'timetable') app.innerHTML = renderTimetable();
-      if (currentTab === 'plan') app.innerHTML = renderPlan();
-    }
-
-    init();
-  </script>
-</body>
-</html>
