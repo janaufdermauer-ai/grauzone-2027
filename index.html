@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#09090b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>GRAUZONE // 2027 — Festival Guide</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #121216;
+      --surface-2: #1a1a20;
+      --border: #272730;
+      --text: #f4f4f6;
+      --muted: #9ca3af;
+      --accent: #e11d48;
+      --accent-soft: rgba(225, 29, 72, 0.16);
+      --gold: #f59e0b;
+      --blue: #38bdf8;
+      --green: #10b981;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 135px;
+      line-height: 1.45;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(9, 9, 11, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand {
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand span { color: var(--accent); }
+    .meta-line {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sim-toggle {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.72rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .sim-toggle.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #fda4af;
+    }
+    .container { max-width: 720px; margin: 0 auto; padding: 14px; }
+
+    /* Filters */
+    .filter-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .search-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+    .pill-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .pill-row::-webkit-scrollbar { display: none; }
+    .pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      transition: opacity 0.2s, border-color 0.2s;
+    }
+    .card.status-must { border-left: 4px solid var(--gold); }
+    .card.status-maybe { border-left: 4px solid var(--blue); }
+    .card.status-hide { opacity: 0.45; }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .act-title {
+      font-size: 1.08rem;
+      font-weight: 750;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .badge-new { background: var(--accent); color: #fff; }
+    .badge-diy { background: #3f3f46; color: #e4e4e7; }
+    .slot-info {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .slot-info strong { color: #e4e4e7; }
+    .genres {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 9px 0;
+    }
+    .genre-tag {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #d4d4d8;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .vibe {
+      font-size: 0.86rem;
+      color: #d4d4d8;
+      margin: 0 0 11px 0;
+    }
+
+    /* Audio & Links */
+    .audio-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-play {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #fda4af;
+    }
+    .btn-play.playing {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* Priority buttons */
+    .prio-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+    .prio-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 6px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+    .prio-btn.active-must { background: rgba(245, 158, 11, 0.18); border-color: var(--gold); color: #fcd34d; }
+    .prio-btn.active-maybe { background: rgba(56, 189, 248, 0.18); border-color: var(--blue); color: #7dd3fc; }
+    .prio-btn.active-hide { background: rgba(239, 68, 68, 0.15); border-color: #ef4444; color: #fca5a5; }
+
+    .note-input {
+      width: 100%;
+      margin-top: 8px;
+      background: #0d0d10;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 9px;
+      border-radius: 7px;
+      font-size: 0.76rem;
+    }
+
+    /* Clash Box */
+    .clash-box {
+      background: rgba(225, 29, 72, 0.12);
+      border: 1px solid rgba(225, 29, 72, 0.45);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .clash-title {
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: #fda4af;
+      margin-bottom: 4px;
+    }
+    .clash-desc { font-size: 0.78rem; color: #e4e4e7; margin-bottom: 8px; }
+
+    /* Sticky Audio Player */
+    .player-bar {
+      position: fixed;
+      bottom: 62px;
+      left: 0;
+      right: 0;
+      background: #16161c;
+      border-top: 1px solid var(--accent);
+      padding: 8px 14px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 40;
+    }
+    .player-bar.visible { display: flex; }
+    .player-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .player-art {
+      width: 38px;
+      height: 38px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: #272730;
+    }
+    .player-text { min-width: 0; }
+    .player-track {
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .player-sub {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    /* Bottom Nav */
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 62px;
+      background: rgba(9, 9, 11, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      z-index: 50;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--accent); }
+    .nav-icon { font-size: 1.15rem; }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="brand">GRAUZONE <span>// 2027</span></div>
+      <button id="simToggle" class="sim-toggle" onclick="toggleSimMode()">
+        ⏱️ <span id="simLabel">Zeiten: Vorschau-Sim</span>
+      </button>
+    </div>
+    <div class="meta-line">
+      <span id="metaDates">Den Haag · 12.–14. Feb 2027</span>
+      <span id="metaUpdated">Stand: lädt...</span>
+    </div>
+  </header>
+
+  <main class="container" id="app"></main>
+
+  <div class="player-bar" id="playerBar">
+    <div class="player-info">
+      <img id="playerArt" class="player-art" src="" alt="" />
+      <div class="player-text">
+        <div class="player-track" id="playerTrack">Lädt Hörprobe...</div>
+        <div class="player-sub" id="playerSub">30s Preview</div>
+      </div>
+    </div>
+    <button class="btn btn-play playing" onclick="stopAudio()">■ Stop</button>
+  </div>
+
+  <nav>
+    <button class="nav-btn active" id="nav-discover" onclick="switchTab('discover')">
+      <span class="nav-icon">🎧</span>
+      <span>Entdecker</span>
+    </button>
+    <button class="nav-btn" id="nav-timetable" onclick="switchTab('timetable')">
+      <span class="nav-icon">⚡</span>
+      <span id="navTimetableLabel">Timetable</span>
+    </button>
+    <button class="nav-btn" id="nav-plan" onclick="switchTab('plan')">
+      <span class="nav-icon">📋</span>
+      <span id="navPlanLabel">Mein Plan (0)</span>
+    </button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'grauzone_2027_state_v1';
+    let data = null;
+    let currentTab = 'discover';
+    let dayFilter = 'ALL';
+    let statusFilter = 'VISIBLE';
+    let searchQuery = '';
+    let useSimTimes = true;
+    let currentAudio = null;
+    let playingActId = null;
+
+    let userState = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    if (!userState.ratings) userState.ratings = {};
+    if (!userState.notes) userState.notes = {};
+    if (!userState.splits) userState.splits = {};
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(userState));
+      updateCounts();
+    }
+
+    function importSharedPlan() {
+      const hash = window.location.hash;
+      if (hash.startsWith('#plan=')) {
+        try {
+          const decoded = JSON.parse(decodeURIComponent(atob(hash.slice(6))));
+          if (decoded && decoded.ratings) {
+            if (confirm('Geteilten Festival-Plan von einem Freund übernehmen?')) {
+              userState.ratings = { ...userState.ratings, ...decoded.ratings };
+              saveState();
+              history.replaceState(null, '', window.location.pathname);
+            }
+          }
+        } catch (e) {}
+      }
+    }
+
+    async function init() {
+      importSharedPlan();
+      try {
+        const res = await fetch('./lineup.json?t=' + Date.now());
+        data = await res.json();
+        if (data.meta.timetablePublished) {
+          useSimTimes = false;
+          document.getElementById('simToggle').style.display = 'none';
+        }
+        document.getElementById('metaDates').textContent = `${data.meta.city} · ${data.meta.dates}`;
+        document.getElementById('metaUpdated').textContent = `Update: ${data.meta.lastUpdated}`;
+        updateSimButton();
+        updateCounts();
+        render();
+      } catch (err) {
+        document.getElementById('app').innerHTML = `<div class="empty-state">Fehler beim Laden von <code>lineup.json</code>. Stelle sicher, dass beide Dateien im selben Repository liegen.</div>`;
+      }
+    }
+
+    function toggleSimMode() {
+      useSimTimes = !useSimTimes;
+      updateSimButton();
+      render();
+    }
+
+    function updateSimButton() {
+      const btn = document.getElementById('simToggle');
+      const lbl = document.getElementById('simLabel');
+      btn.classList.toggle('active', useSimTimes);
+      lbl.textContent = useSimTimes ? 'Zeiten: Vorschau-Sim' : 'Zeiten: Echtes Line-up';
+    }
+
+    function getActSlot(act) {
+      if (act.time && act.venue) {
+        return { time: act.time, endTime: act.endTime || '', venue: act.venue, isSim: false };
+      }
+      if (useSimTimes && act.simTime && act.simVenue) {
+        return { time: act.simTime, endTime: act.simEndTime || '', venue: act.simVenue, isSim: true };
+      }
+      return null;
+    }
+
+    function venueName(id) {
+      if (!data) return id;
+      const v = data.venues.find(x => x.id === id);
+      return v ? v.short : id;
+    }
+
+    function walkTime(v1, v2) {
+      if (!v1 || !v2 || v1 === v2) return 0;
+      const map = data.walkMinutes || {};
+      return map[`${v1}|${v2}`] ?? map[`${v2}|${v1}`] ?? 6;
+    }
+
+    function toMinutes(t) {
+      if (!t) return null;
+      const [h, m] = t.split(':').map(Number);
+      return (h < 12 ? h + 24 : h) * 60 + m;
+    }
+
+    function setRating(id, val) {
+      if (userState.ratings[id] === val) {
+        delete userState.ratings[id];
+      } else {
+        userState.ratings[id] = val;
+      }
+      saveState();
+      render();
+    }
+
+    function setNote(id, val) {
+      userState.notes[id] = val;
+      saveState();
+    }
+
+    function toggleSplit(pairKey) {
+      userState.splits[pairKey] = !userState.splits[pairKey];
+      saveState();
+      render();
+    }
+
+    function updateCounts() {
+      if (!data) return;
+      const picks = data.acts.filter(a => ['must', 'maybe'].includes(userState.ratings[a.id]));
+      document.getElementById('navPlanLabel').textContent = `Mein Plan (${picks.length})`;
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      ['discover', 'timetable', 'plan'].forEach(t => {
+        document.getElementById(`nav-${t}`).classList.toggle('active', t === tab);
+      });
+      render();
+    }
+
+    async function playPreview(actId, actName) {
+      if (playingActId === actId) {
+        stopAudio();
+        return;
+      }
+      stopAudio();
+      playingActId = actId;
+      render();
+
+      const bar = document.getElementById('playerBar');
+      const trackEl = document.getElementById('playerTrack');
+      const subEl = document.getElementById('playerSub');
+      const artEl = document.getElementById('playerArt');
+
+      bar.classList.add('visible');
+      trackEl.textContent = `${actName} – Suche Hörprobe...`;
+      subEl.textContent = 'Streaming-Katalog wird abgefragt';
+      artEl.src = '';
+
+      try {
+        const q = encodeURIComponent(actName);
+        const res = await fetch(`https://itunes.apple.com/search?term=${q}&entity=song&limit=5`);
+        const json = await res.json();
+        const match = (json.results || []).find(r =>
+          r.previewUrl && r.artistName.toLowerCase().includes(actName.toLowerCase().split('&')[0].trim())
+        ) || (json.results || []).find(r => r.previewUrl);
+
+        if (!match) {
+          trackEl.textContent = `${actName} – Kein Streaming-Snippet`;
+          subEl.textContent = 'Nutze den Bandcamp- oder YouTube-Button auf der Karte';
+          playingActId = null;
+          render();
+          return;
+        }
+
+        artEl.src = match.artworkUrl100 || '';
+        trackEl.textContent = `${match.artistName} – ${match.trackName}`;
+        subEl.textContent = '30s Hörprobe · Tippe auf Stop zum Beenden';
+
+        currentAudio = new Audio(match.previewUrl);
+        currentAudio.play();
+        currentAudio.onended = () => stopAudio();
+      } catch (e) {
+        trackEl.textContent = `${actName} – Vorschau offline nicht verfügbar`;
+        subEl.textContent = 'Bandcamp / Spotify Links nutzen';
+        playingActId = null;
+        render();
+      }
+    }
+
+    function stopAudio() {
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio = null;
+      }
+      playingActId = null;
+      document.getElementById('playerBar').classList.remove('visible');
+      render();
+    }
+
+    function renderCard(act) {
+      const rating = userState.ratings[act.id] || '';
+      const note = userState.notes[act.id] || '';
+      const slot = getActSlot(act);
+      const isPlaying = playingActId === act.id;
+      const q = encodeURIComponent(act.name);
+
+      return `
+        <div class="card ${rating ? 'status-' + rating : ''}">
+          <div class="card-header">
+            <div>
+              <h3 class="act-title">
+                ${act.name}
+                ${act.isNew ? '<span class="badge badge-new">NEU</span>' : ''}
+                ${act.underground ? '<span class="badge badge-diy">DIY / Bandcamp</span>' : ''}
+              </h3>
+              <div class="slot-info">
+                <strong>${act.day} (${act.date.slice(5).split('-').reverse().join('.')}.)</strong>
+                ${slot ? ` · ${slot.time}${slot.endTime ? '–' + slot.endTime : ''} @ <strong>${venueName(slot.venue)}</strong>${slot.isSim ? ' <em>(Sim)</em>' : ''}` : ' · Uhrzeit & Stage folgen'}
+              </div>
+            </div>
+          </div>
+
+          <div class="genres">
+            ${(act.genres || []).map(g => `<span class="genre-tag">${g}</span>`).join('')}
+          </div>
+
+          <p class="vibe">${act.vibe}</p>
+
+          <div class="audio-row">
+            <button class="btn btn-play ${isPlaying ? 'playing' : ''}" onclick="playPreview('${act.id}', '${act.name.replace(/'/g, "\\'")}')">
+              ${isPlaying ? '■ Stop' : '▶ 30s Hörprobe'}
+            </button>
+            <a class="btn" href="https://bandcamp.com/search?q=${q}" target="_blank" rel="noopener">Bandcamp ↗</a>
+            <a class="btn" href="https://open.spotify.com/search/${q}" target="_blank" rel="noopener">Spotify ↗</a>
+            <a class="btn" href="https://www.youtube.com/results?search_query=${q}+live" target="_blank" rel="noopener">YouTube ↗</a>
+          </div>
+
+          <div class="prio-row">
+            <button class="prio-btn ${rating === 'must' ? 'active-must' : ''}" onclick="setRating('${act.id}', 'must')">⭐ Must-See</button>
+            <button class="prio-btn ${rating === 'maybe' ? 'active-maybe' : ''}" onclick="setRating('${act.id}', 'maybe')">👀 Spontan</button>
+            <button class="prio-btn ${rating === 'hide' ? 'active-hide' : ''}" onclick="setRating('${act.id}', 'hide')">✕ Weg</button>
+          </div>
+
+          <input class="note-input" type="text" placeholder="Eigene Notiz (z. B. ‚Klingt wie Boy Harsher‘)..."
+            value="${note.replace(/"/g, '&quot;')}" onchange="setNote('${act.id}', this.value)" />
+        </div>
+      `;
+    }
+
+    function renderDiscover() {
+      const filtered = data.acts.filter(act => {
+        if (dayFilter !== 'ALL' && act.day !== dayFilter) return false;
+        const r = userState.ratings[act.id] || '';
+        if (statusFilter === 'VISIBLE' && r === 'hide') return false;
+        if (statusFilter === 'MUST' && r !== 'must') return false;
+        if (statusFilter === 'MAYBE' && r !== 'maybe') return false;
+        if (searchQuery) {
+          const hay = `${act.name} ${(act.genres || []).join(' ')} ${act.vibe}`.toLowerCase();
+          if (!hay.includes(searchQuery.toLowerCase())) return false;
+        }
+        return true;
+      });
+
+      return `
+        <div class="filter-bar">
+          <input class="search-input" type="search" placeholder="Band, Genre (z. B. Darkwave, EBM) oder Vibe suchen..."
+            value="${searchQuery}" oninput="searchQuery = this.value; render();" />
+          <div class="pill-row">
+            ${[['ALL', 'Alle Tage'], ['Fr', 'Fr 12.02.'], ['Sa', 'Sa 13.02.'], ['So', 'So 14.02.']].map(([k, l]) =>
+              `<button class="pill ${dayFilter === k ? 'active' : ''}" onclick="dayFilter='${k}'; render();">${l}</button>`
+            ).join('')}
+          </div>
+          <div class="pill-row">
+            ${[['VISIBLE', 'Aktive (ohne ✕)'], ['MUST', '⭐ Must-See'], ['MAYBE', '👀 Spontan'], ['ALL', 'Alle inkl. ✕']].map(([k, l]) =>
+              `<button class="pill ${statusFilter === k ? 'active' : ''}" onclick="statusFilter='${k}'; render();">${l}</button>`
+            ).join('')}
+          </div>
+        </div>
+        ${filtered.length ? filtered.map(renderCard).join('') : '<div class="empty-state">Keine Acts für diesen Filter gefunden.</div>'}
+      `;
+    }
+
+    function renderTimetable() {
+      const activeDay = dayFilter === 'ALL' ? 'Sa' : dayFilter;
+      const dayActs = data.acts
+        .filter(a => a.day === activeDay && userState.ratings[a.id] !== 'hide')
+        .map(a => ({ ...a, slot: getActSlot(a) }))
+        .filter(a => a.slot)
+        .sort((a, b) => toMinutes(a.slot.time) - toMinutes(b.slot.time));
+
+      const daySwitcher = `
+        <div class="pill-row" style="margin-bottom:12px;">
+          ${[['Fr', 'Fr 12.02.'], ['Sa', 'Sa 13.02.'], ['So', 'So 14.02.']].map(([k, l]) =>
+            `<button class="pill ${activeDay === k ? 'active' : ''}" onclick="dayFilter='${k}'; render();">${l}</button>`
+          ).join('')}
+        </div>
+      `;
+
+      if (!dayActs.length) {
+        return daySwitcher + `<div class="empty-state">Für diesen Tag sind noch keine Uhrzeiten aktiv. Schalte oben rechts auf <strong>„Zeiten: Vorschau-Sim“</strong>, um Clashes & Laufwege zu testen.</div>`;
+      }
+
+      // Detect clashes among marked acts (must/maybe)
+      const marked = dayActs.filter(a => ['must', 'maybe'].includes(userState.ratings[a.id]));
+      let clashesHtml = '';
+      for (let i = 0; i < marked.length; i++) {
+        for (let j = i + 1; j < marked.length; j++) {
+          const a = marked[i], b = marked[j];
+          const aStart = toMinutes(a.slot.time), aEnd = toMinutes(a.slot.endTime || a.slot.time) + (a.slot.endTime ? 0 : 50);
+          const bStart = toMinutes(b.slot.time);
+          const walk = walkTime(a.slot.venue, b.slot.venue);
+          if (bStart < aEnd + walk) {
+            const pairKey = `${a.id}|${b.id}`;
+            const isSplit = !!userState.splits[pairKey];
+            clashesHtml += `
+              <div class="clash-box">
+                <div class="clash-title">⚡ Clash: ${a.name} (${a.slot.time}) vs. ${b.name} (${b.slot.time})</div>
+                <div class="clash-desc">
+                  Fußweg ${venueName(a.slot.venue)} ↔ ${venueName(b.slot.venue)}: <strong>ca. ${walk} Min.</strong>
+                  ${isSplit ? `<br>🔀 <strong>Set-Split aktiv:</strong> Erste Hälfte ${a.name}, spätestens ${walk + 5} Min. vor ${b.slot.time} loslaufen.` : ''}
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button class="btn" onclick="toggleSplit('${pairKey}')">${isSplit ? '✓ Split geplant' : '🔀 Set splitten'}</button>
+                  <button class="btn" onclick="setRating('${b.id}', 'hide')">Nur ${a.name}</button>
+                  <button class="btn" onclick="setRating('${a.id}', 'hide')">Nur ${b.name}</button>
+                </div>
+              </div>
+            `;
+          }
+        }
+      }
+
+      return daySwitcher + clashesHtml + dayActs.map(renderCard).join('');
+    }
+
+    function exportICS() {
+      const picks = data.acts.filter(a => ['must', 'maybe'].includes(userState.ratings[a.id]));
+      if (!picks.length) {
+        alert('Markiere zuerst mindestens eine Band als Must-See oder Spontan.');
+        return;
+      }
+      let lines = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Grauzone 2027 Guide//DE'
+      ];
+      picks.forEach(act => {
+        const slot = getActSlot(act);
+        const dateClean = act.date.replace(/-/g, '');
+        const startT = (slot ? slot.time : '19:00').replace(':', '') + '00';
+        const endT = (slot && slot.endTime ? slot.endTime : '20:00').replace(':', '') + '00';
+        lines.push(
+          'BEGIN:VEVENT',
+          `UID:${act.id}@grauzone2027`,
+          `DTSTAMP:20261213T120000Z`,
+          `DTSTART:${dateClean}T${startT}`,
+          `DTEND:${dateClean}T${endT}`,
+          `SUMMARY:${userState.ratings[act.id] === 'must' ? '⭐ ' : '👀 '}${act.name} (Grauzone)`,
+          `LOCATION:${slot ? venueName(slot.venue) + ', Den Haag' : 'Den Haag'}`,
+          `DESCRIPTION:${(act.genres || []).join(', ')} - ${act.vibe}`,
+          'BEGIN:VALARM',
+          'TRIGGER:-PT45M',
+          'ACTION:DISPLAY',
+          `DESCRIPTION:In 45 Min: ${act.name}`,
+          'END:VALARM',
+          'END:VEVENT'
+        );
+      });
+      lines.push('END:VCALENDAR');
+      const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'grauzone-2027-plan.ics';
+      a.click();
+    }
+
+    function sharePlan() {
+      const payload = btoa(encodeURIComponent(JSON.stringify({ ratings: userState.ratings })));
+      const url = `${window.location.origin}${window.location.pathname}#plan=${payload}`;
+      navigator.clipboard?.writeText(url);
+      alert('Share-Link mit deinen Favoriten wurde in die Zwischenablage kopiert!');
+    }
+
+    function renderPlan() {
+      const musts = data.acts.filter(a => userState.ratings[a.id] === 'must');
+      const maybes = data.acts.filter(a => userState.ratings[a.id] === 'maybe');
+      return `
+        <div class="card">
+          <h3 class="act-title" style="margin-bottom:8px;">Export & Freunde-Sync</h3>
+          <p class="vibe">Exportiere deine Auswahl als Kalenderdatei (inkl. 45-Minuten-Vorab-Alarm) oder teile deinen Link mit Freunden.</p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-play" onclick="exportICS()">📅 Kalender-Export (.ics)</button>
+            <button class="btn" onclick="sharePlan()">🔗 Plan-Link kopieren</button>
+          </div>
+        </div>
+        <h4 style="margin:14px 4px 8px; color:var(--gold);">⭐ Must-Sees (${musts.length})</h4>
+        ${musts.length ? musts.map(renderCard).join('') : '<div class="empty-state">Noch keine Must-Sees markiert.</div>'}
+        <h4 style="margin:14px 4px 8px; color:var(--blue);">👀 Spontan / Klingt gut (${maybes.length})</h4>
+        ${maybes.length ? maybes.map(renderCard).join('') : '<div class="empty-state">Noch keine Spontan-Acts markiert.</div>'}
+      `;
+    }
+
+    function render() {
+      if (!data) return;
+      const app = document.getElementById('app');
+      if (currentTab === 'discover') app.innerHTML = renderDiscover();
+      if (currentTab === 'timetable') app.innerHTML = renderTimetable();
+      if (currentTab === 'plan') app.innerHTML = renderPlan();
+    }
+
+    init();
+  </script>
+</body>
+</html>
