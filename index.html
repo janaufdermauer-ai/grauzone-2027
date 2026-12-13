@@ -132,11 +132,6 @@
       border-color: var(--green);
       color: #6ee7b7;
     }
-    .pill.buf-active {
-      background: rgba(139, 92, 246, 0.24);
-      border-color: #8b5cf6;
-      color: #ddd6fe;
-    }
 
     /* Location Check-in Box */
     .checkin-bar {
@@ -270,26 +265,56 @@
       margin: 0 0 13px 0;
     }
 
-    /* Inline Clash Box inside Card */
+    /* Inline Clash & Stress Box inside Card */
     .clash-box {
-      background: rgba(225, 29, 72, 0.14);
-      border: 1.5px solid rgba(225, 29, 72, 0.55);
+      background: rgba(225, 29, 72, 0.13);
+      border: 1.5px solid rgba(225, 29, 72, 0.52);
       border-radius: 12px;
-      padding: 12px;
+      padding: 13px;
       margin: 12px 0;
     }
+    .clash-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
     .clash-title {
-      font-weight: 750;
-      font-size: 0.94rem;
+      font-weight: 800;
+      font-size: 0.96rem;
       color: #fda4af;
-      margin-bottom: 4px;
+    }
+    .stress-pill {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+    .stress-mod {
+      background: rgba(245, 158, 11, 0.22);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #fcd34d;
+    }
+    .stress-high {
+      background: rgba(239, 68, 68, 0.24);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      color: #fca5a5;
+    }
+    .stress-impossible {
+      background: rgba(225, 29, 72, 0.3);
+      border: 1px solid var(--accent);
+      color: #fff;
     }
     .clash-desc {
       font-size: 0.88rem;
       color: #f4f4f6;
       margin-bottom: 10px;
+      line-height: 1.48;
     }
-    .split-highlight {
+    .abort-highlight {
       margin-top: 8px;
       padding: 9px 11px;
       border-radius: 9px;
@@ -299,7 +324,7 @@
       font-size: 0.9rem;
       line-height: 1.45;
     }
-    .split-sub {
+    .abort-sub {
       display: block;
       font-size: 0.82rem;
       color: #d8b4fe;
@@ -339,7 +364,7 @@
       background: var(--accent);
       color: #fff;
     }
-    .btn-split-active {
+    .btn-abort-active {
       background: rgba(139, 92, 246, 0.25);
       border-color: #8b5cf6;
       color: #ede9fe;
@@ -489,7 +514,7 @@
       <img id="playerArt" class="player-art" src="" alt="" />
       <div class="player-text">
         <div class="player-track" id="playerTrack">Lädt Hörprobe...</div>
-        <div class="playerSub" id="playerSub">30s Preview</div>
+        <div class="player-sub" id="playerSub">30s Preview</div>
       </div>
     </div>
     <button class="btn btn-play playing" onclick="stopAudio()">■ Stop</button>
@@ -544,7 +569,7 @@
     let userState = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
     if (!userState.ratings) userState.ratings = {};
     if (!userState.notes) userState.notes = {};
-    if (!userState.splits) userState.splits = {};
+    if (!userState.aborts) userState.aborts = {}; // Geplanter Konzertabbruch bei Band A, um Band B pünktlich zu sehen
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(userState));
@@ -628,20 +653,19 @@
       const walk = walkTime(fromId, toId);
       const arriveBuffer = BASE_ARRIVE_MINS;
 
-      // 1. Gleiche Venue / gleicher Komplex (z. B. innerhalb Paard)
       if (fromMeta.complex === toMeta.complex) {
         return {
           sameComplex: true,
           walk,
           lockerMins: 0,
           hangMins: 0,
+          transitMins: walk,
           arriveBuffer,
           totalLead: walk + arriveBuffer,
           detailLine: `Gleiche Location · <strong>${arriveBuffer} Min.</strong> vor Start vor Ort`
         };
       }
 
-      // 2. Paard <-> Koorenhuis (ohne Jacke, 5 Min. Fußweg)
       if (!fromMeta.needsJacket && !toMeta.needsJacket) {
         return {
           sameComplex: false,
@@ -649,13 +673,13 @@
           walk,
           lockerMins: 0,
           hangMins: 0,
+          transitMins: walk,
           arriveBuffer,
           totalLead: walk + arriveBuffer,
           detailLine: `Ohne Jacke · <strong>${walk} Min.</strong> Fußweg + <strong>${arriveBuffer} Min.</strong> vor Start`
         };
       }
 
-      // 3. Von Paard/Koorenhuis zu Außen-Venue (5m Schließfach + Fußweg + 2m Jacke weghängen + 10m vor Start)
       if (!fromMeta.needsJacket && toMeta.needsJacket) {
         return {
           sameComplex: false,
@@ -663,13 +687,13 @@
           walk,
           lockerMins: LOCKER_MINS,
           hangMins: JACKET_HANG_MINS,
+          transitMins: LOCKER_MINS + walk + JACKET_HANG_MINS,
           arriveBuffer,
           totalLead: LOCKER_MINS + walk + JACKET_HANG_MINS + arriveBuffer,
           detailLine: `🔐 <strong>${LOCKER_MINS} Min.</strong> Schließfach + <strong>${walk} Min.</strong> Weg + 🧥 <strong>${JACKET_HANG_MINS} Min.</strong> Jacke weghängen + <strong>${arriveBuffer} Min.</strong> vor Start`
         };
       }
 
-      // 4. Von Außen-Venue zu Außen-Venue (Fußweg + 2m Jacke weghängen + 10m vor Start)
       if (fromMeta.needsJacket && toMeta.needsJacket) {
         return {
           sameComplex: false,
@@ -677,19 +701,20 @@
           walk,
           lockerMins: 0,
           hangMins: JACKET_HANG_MINS,
+          transitMins: walk + JACKET_HANG_MINS,
           arriveBuffer,
           totalLead: walk + JACKET_HANG_MINS + arriveBuffer,
           detailLine: `<strong>${walk} Min.</strong> Fußweg + 🧥 <strong>${JACKET_HANG_MINS} Min.</strong> Jacke weghängen + <strong>${arriveBuffer} Min.</strong> vor Start`
         };
       }
 
-      // 5. Von Außen-Venue zurück zu Paard / Koorenhuis (Fußweg + 5m Schließfach + 10m vor Start)
       return {
         sameComplex: false,
         needsLockerDrop: true,
         walk,
         lockerMins: LOCKER_MINS,
         hangMins: 0,
+        transitMins: walk + LOCKER_MINS,
         arriveBuffer,
         totalLead: walk + LOCKER_MINS + arriveBuffer,
         detailLine: `<strong>${walk} Min.</strong> Fußweg + 🔐 <strong>${LOCKER_MINS} Min.</strong> Schließfach (Paard) + <strong>${arriveBuffer} Min.</strong> vor Start`
@@ -724,18 +749,8 @@
       saveState();
     }
 
-    function toggleSplit(pairKey, defaultMode) {
-      if (userState.splits[pairKey]) {
-        delete userState.splits[pairKey];
-      } else {
-        userState.splits[pairKey] = defaultMode;
-      }
-      saveState();
-      render();
-    }
-
-    function setSplitMode(pairKey, mode) {
-      userState.splits[pairKey] = mode;
+    function toggleAbort(pairKey) {
+      userState.aborts[pairKey] = !userState.aborts[pairKey];
       saveState();
       render();
     }
@@ -824,36 +839,45 @@
           const aStart = toMinutes(a.slot.time);
           const aEnd = a.slot.endTime ? toMinutes(a.slot.endTime) : aStart + 50;
           const bStart = toMinutes(b.slot.time);
-          const bEnd = b.slot.endTime ? toMinutes(b.slot.endTime) : bStart + 50;
 
           const transfer = getTransferDetails(a.slot.venue, b.slot.venue);
           const targetArriveStartB = bStart - transfer.arriveBuffer;
           const leaveForStartB = bStart - transfer.totalLead;
 
+          // Konflikt, sobald komplettes Durchschauen von A nicht mehr für pünktliche Ankunft bei B reicht
           if (leaveForStartB < aEnd) {
             const pairKey = `${a.id}|${b.id}`;
-            const canCatchStartB = leaveForStartB >= aStart + 15;
+            const netWatchA = Math.max(0, leaveForStartB - aStart);
+            const canAbortSensibly = netWatchA >= 20;
 
-            const transitMins = transfer.lockerMins + transfer.walk + transfer.hangMins;
-            const windowEnd = Math.max(aEnd, bEnd);
-            const halfLeave = Math.floor((aStart + windowEnd - transitMins) / 2);
-            const halfArrive = halfLeave + transitMins;
+            // Stress-Level-Einschätzung: Aufwand (Schließfach + Laufweg + Jacke) vs. Netto-Zeit von Band A
+            let stressLevel = 'MOD'; // 'IMPOSSIBLE' | 'HIGH' | 'MOD'
+            let stressLabel = '🟡 Moderater Stress';
+            let stressAdvice = `Du kannst ca. <strong>${netWatchA} Min.</strong> von ${a.name} mitnehmen und bist trotzdem pünktlich vor Start bei ${b.name}.`;
 
-            const savedVal = userState.splits[pairKey];
-            const activeMode = savedVal === true
-              ? (canCatchStartB ? 'START' : 'HALF')
-              : (savedVal || null);
+            if (!canAbortSensibly) {
+              stressLevel = 'IMPOSSIBLE';
+              stressLabel = '⛔ Direkter Clash';
+              stressAdvice = `Beide laufen praktisch zeitgleich (nur ${netWatchA} Min. von ${a.name} vor Aufbruch). Hier musst du dich für eine Band entscheiden.`;
+            } else if (
+              netWatchA < 35 ||
+              ((transfer.lockerMins > 0 || transfer.hangMins > 0) && netWatchA < 42)
+            ) {
+              stressLevel = 'HIGH';
+              stressLabel = '🔴 Hoher Stress · Lohnt sich kaum';
+              stressAdvice = `Nur ca. <strong>${netWatchA} Min.</strong> von ${a.name} bei <strong>${transfer.transitMins} Min.</strong> Weg-/Jacken-Stress – besser direkt dedicated für eine Band entscheiden.`;
+            }
 
             clashes.push({
               a, b, transfer, pairKey,
-              canCatchStartB,
-              activeMode,
-              defaultMode: canCatchStartB ? 'START' : 'HALF',
+              netWatchA,
+              canAbortSensibly,
+              stressLevel,
+              stressLabel,
+              stressAdvice,
+              abortPlanned: !!userState.aborts[pairKey],
               leaveForStartB: formatMinutes(leaveForStartB),
-              arriveForStartB: formatMinutes(targetArriveStartB),
-              halfLeave: formatMinutes(halfLeave),
-              halfArrive: formatMinutes(halfArrive),
-              isTightBackToBack: bStart >= aEnd
+              arriveForStartB: formatMinutes(targetArriveStartB)
             });
           }
         }
@@ -911,59 +935,49 @@
         const other = isFirst ? c.b : c.a;
         const t = c.transfer;
 
-        let splitHtml = '';
-        if (c.activeMode) {
-          const isStartMode = c.activeMode === 'START';
-          const leaveT = isStartMode ? c.leaveForStartB : c.halfLeave;
-          const arriveT = isStartMode ? c.arriveForStartB : c.halfArrive;
+        const stressClass = c.stressLevel === 'IMPOSSIBLE'
+          ? 'stress-impossible'
+          : (c.stressLevel === 'HIGH' ? 'stress-high' : 'stress-mod');
 
+        let abortHtml = '';
+        if (c.abortPlanned && c.canAbortSensibly) {
           const extras = [];
           if (t.lockerMins > 0) extras.push(`${t.lockerMins}m Schließfach`);
           if (t.hangMins > 0) extras.push(`${t.hangMins}m Jacke weghängen`);
           const extraStr = extras.length ? ` (inkl. ${extras.join(' & ')})` : '';
 
-          const modeNote = isStartMode
-            ? `Startklar im Saal um <strong>${arriveT} Uhr</strong> (${t.arriveBuffer} Min. vor Start)${extraStr}`
-            : `50/50 Set-Split · Startklar bei ${c.b.name} ca. <strong>${arriveT} Uhr</strong>${extraStr}`;
-
           const headline = isFirst
-            ? `✂️ Aufbruch um <strong>${leaveT} Uhr</strong> Richtung ${venueName(c.b.slot.venue)}`
-            : `✂️ Bei ${c.a.name} um <strong>${leaveT} Uhr</strong> losgehen`;
+            ? `🚪 Konzertabbruch um <strong>${c.leaveForStartB} Uhr</strong> Richtung ${venueName(c.b.slot.venue)}`
+            : `🚪 Bei ${c.a.name} um <strong>${c.leaveForStartB} Uhr</strong> abbrechen`;
 
-          const modeSwitcher = c.canCatchStartB ? `
-            <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
-              <button class="pill ${isStartMode ? 'buf-active' : ''}" style="padding:5px 10px; font-size:0.78rem;"
-                onclick="setSplitMode('${c.pairKey}', 'START')">Pünktlich zu ${c.b.name} (${c.leaveForStartB})</button>
-              <button class="pill ${!isStartMode ? 'buf-active' : ''}" style="padding:5px 10px; font-size:0.78rem;"
-                onclick="setSplitMode('${c.pairKey}', 'HALF')">50/50 Split (${c.halfLeave})</button>
-            </div>
-          ` : '';
-
-          splitHtml = `
-            <div class="split-highlight">
+          abortHtml = `
+            <div class="abort-highlight">
               ${headline}
-              <span class="split-sub">${modeNote}</span>
-              ${modeSwitcher}
+              <span class="abort-sub">Startklar im Saal um <strong>${c.arriveForStartB} Uhr</strong> (${t.arriveBuffer} Min. vor Start von ${c.b.name})${extraStr}</span>
             </div>
           `;
         }
 
-        const clashHeader = c.isTightBackToBack
-          ? `⚡ Knapper Wechsel zu ${other.name} (${other.slot.time} @ ${venueName(other.slot.venue)})`
-          : `⚡ Überschneidung mit ${other.name} (${other.slot.time} @ ${venueName(other.slot.venue)})`;
+        const abortBtnHtml = c.canAbortSensibly ? `
+          <button class="btn ${c.abortPlanned ? 'btn-abort-active' : ''}" onclick="toggleAbort('${c.pairKey}')">
+            ${c.abortPlanned ? `✓ Abbruch ${c.leaveForStartB} geplant` : `🚪 Abbruch um ${c.leaveForStartB} planen`}
+          </button>
+        ` : '';
 
         return `
           <div class="clash-box">
-            <div class="clash-title">${clashHeader}</div>
+            <div class="clash-header-row">
+              <div class="clash-title">⚡ Konflikt mit ${other.name} (${other.slot.time} @ ${venueName(other.slot.venue)})</div>
+              <span class="stress-pill ${stressClass}">${c.stressLabel}</span>
+            </div>
             <div class="clash-desc">
-              ${t.detailLine}
-              ${splitHtml}
+              ${t.detailLine}<br>
+              ${c.stressAdvice}
+              ${abortHtml}
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button class="btn ${c.activeMode ? 'btn-split-active' : ''}" onclick="toggleSplit('${c.pairKey}', '${c.defaultMode}')">
-                ${c.activeMode ? '✓ Wechsel geplant' : '✂️ Wechsel / Split planen'}
-              </button>
-              <button class="btn" onclick="setRating('${other.id}', 'hide')">${other.name} streichen</button>
+              <button class="btn" onclick="setRating('${other.id}', 'hide')">⭐ Dedicated: Nur ${act.name}</button>
+              ${abortBtnHtml}
             </div>
           </div>
         `;
@@ -1074,7 +1088,8 @@
             ${[['Fr', 'Fr 12.02.'], ['Sa', 'Sa 13.02.'], ['So', 'So 14.02.']].map(([k, l]) =>
               `<button class="pill ${activeDay === k ? 'active' : ''}" onclick="dayFilter='${k}'; render();">${l}</button>`
             ).join('')}
-            <span style="color:var(--border);">|</span>
+          </div>
+          <div class="pill-row">
             <button class="pill ${timetableFilter === 'ALL_ACTIVE' ? 'active' : ''}" onclick="timetableFilter='ALL_ACTIVE'; render();">Alle Acts</button>
             <button class="pill ${timetableFilter === 'PICKS_ONLY' ? 'active' : ''}" onclick="timetableFilter='PICKS_ONLY'; render();">⭐/👀 Nur Auswahl</button>
           </div>
@@ -1159,6 +1174,15 @@
     }
 
     function renderPlan() {
+      const allClashes = ['Fr', 'Sa', 'So'].flatMap(d => {
+        const dayActs = data.acts
+          .filter(a => a.day === d && userState.ratings[a.id] !== 'hide')
+          .map(a => ({ ...a, slot: getActSlot(a) }))
+          .filter(a => a.slot)
+          .sort((a, b) => toMinutes(a.slot.time) - toMinutes(b.slot.time));
+        return getDayClashes(dayActs);
+      });
+
       const musts = data.acts.filter(a => userState.ratings[a.id] === 'must');
       const maybes = data.acts.filter(a => userState.ratings[a.id] === 'maybe');
       return `
@@ -1171,9 +1195,9 @@
           </div>
         </div>
         <h4 class="section-heading" style="color:var(--gold);">⭐ Must-Sees (${musts.length})</h4>
-        ${musts.length ? musts.map(a => renderCard(a, [], false)).join('') : '<div class="empty-state">Noch keine Must-Sees markiert.</div>'}
+        ${musts.length ? musts.map(a => renderCard(a, allClashes, false)).join('') : '<div class="empty-state">Noch keine Must-Sees markiert.</div>'}
         <h4 class="section-heading" style="color:var(--blue);">👀 Spontan / Klingt gut (${maybes.length})</h4>
-        ${maybes.length ? maybes.map(a => renderCard(a, [], false)).join('') : '<div class="empty-state">Noch keine Spontan-Acts markiert.</div>'}
+        ${maybes.length ? maybes.map(a => renderCard(a, allClashes, false)).join('') : '<div class="empty-state">Noch keine Spontan-Acts markiert.</div>'}
       `;
     }
 
