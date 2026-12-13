@@ -901,7 +901,7 @@
       return `<span class="badge badge-leave">🚶 Los ${leaveAt}</span>`;
     }
 
-    // Discover Card: full exploration + conflict detection & plan building
+    // Discover Card: Konflikt-Box erscheint nur beim früheren Konzert (c.a), das ggf. früher verlassen werden muss
     function renderDiscoverCard(act, allClashes) {
       const isMust = userState.ratings[act.id] === 'must';
       const note = userState.notes[act.id] || '';
@@ -909,16 +909,10 @@
       const isPlaying = playingActId === act.id;
       const q = encodeURIComponent(act.name);
 
-      // Solange ungelöst: auf beiden Karten zeigen. Sobald Abbruch geplant: nur noch beim ersten Konzert (c.a).
-      const myClashes = allClashes.filter(c => {
-        if (c.a.id === act.id) return true;
-        if (c.b.id === act.id) return !(c.abortPlanned && c.canAbortSensibly);
-        return false;
-      });
+      const myClashes = allClashes.filter(c => c.a.id === act.id);
 
       const clashAlerts = myClashes.map(c => {
-        const isFirst = c.a.id === act.id;
-        const other = isFirst ? c.b : c.a;
+        const other = c.b;
 
         const stressClass = c.stressLevel === 'IMPOSSIBLE'
           ? 'stress-impossible'
@@ -931,7 +925,7 @@
           if (c.abortPlanned) {
             abortSectionHtml = `
               <div class="abort-highlight" onclick="toggleAbort('${c.pairKey}')" title="Tippen zum Aufheben">
-                Abbruch um <strong>${c.leaveForStartB} Uhr</strong> geplant Richtung <strong>${venueName(c.b.slot.venue)}</strong> (${c.b.name})
+                Abbruch um <strong>${c.leaveForStartB} Uhr</strong> geplant Richtung <strong>${venueName(other.slot.venue)}</strong> (${other.name})
               </div>
             `;
           } else {
