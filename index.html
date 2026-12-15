@@ -217,14 +217,13 @@
       color: var(--text);
     }
 
-    /* Prominent Rectangular 3px Button when Unmarked; Borderless when Selected */
+    /* Borderless Bookmark Toggle — Only the Star is Ochre (Outline -> Filled) */
     .star-pill {
-      background: var(--surface-2);
-      border: 1px solid var(--border-strong);
-      color: var(--text);
-      padding: 6px 11px;
-      min-height: 32px;
-      border-radius: var(--radius);
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 4px 2px;
+      min-height: 28px;
       font-size: 0.74rem;
       font-weight: 600;
       letter-spacing: 0.12em;
@@ -234,13 +233,18 @@
       flex-shrink: 0;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      transition: background 0.15s, color 0.15s, border-color 0.15s;
+      gap: 6px;
+      transition: color 0.15s;
     }
     .star-pill.active {
-      background: transparent;
-      border-color: transparent;
+      color: var(--text);
+    }
+    .star-icon {
+      width: 14px;
+      height: 14px;
       color: var(--ochre);
+      flex-shrink: 0;
+      transform: translateY(-0.5px);
     }
 
     .badge {
@@ -644,6 +648,18 @@
         <circle cx="12" cy="12" r="9.5"></circle>
         <line x1="12" y1="7.5" x2="12" y2="12.5"></line>
         <circle cx="12" cy="16" r="0.7" fill="currentColor" stroke="none"></circle>
+      </svg>
+    `;
+
+    const STAR_OUTLINE_SVG = `
+      <svg class="star-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="12 2.5 14.95 8.48 21.55 9.44 16.77 14.09 17.9 20.66 12 17.56 6.1 20.66 7.23 14.09 2.45 9.44 9.05 8.48 12 2.5"></polygon>
+      </svg>
+    `;
+
+    const STAR_FILLED_SVG = `
+      <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="12 2.5 14.95 8.48 21.55 9.44 16.77 14.09 17.9 20.66 12 17.56 6.1 20.66 7.23 14.09 2.45 9.44 9.05 8.48 12 2.5"></polygon>
       </svg>
     `;
 
@@ -1079,7 +1095,7 @@
               </div>
             </div>
             <button class="star-pill ${isMust ? 'active' : ''}" onclick="toggleMust('${act.id}')">
-              ${isMust ? '★ Must-See' : '☆ Merken'}
+              ${isMust ? `${STAR_FILLED_SVG}<span>Must-See</span>` : `${STAR_OUTLINE_SVG}<span>Merken</span>`}
             </button>
           </div>
 
