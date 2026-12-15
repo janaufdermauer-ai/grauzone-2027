@@ -14,16 +14,16 @@
     :root {
       --bg: #0b0b0d;
       --surface: #131316;
-      --surface-2: #1b1b20;
-      --border: #2b2b33;
-      --border-strong: #464652;
-      --text: #ffffff;
-      --text-soft: #e2e0dc;
-      --muted: #9c9aa6;
+      --surface-2: #1a1a1f;
+      --border: #2c2c35;
+      --border-strong: #444450;
+      --text: #f3f2ee;
+      --text-soft: #dcdad4;
+      --muted: #9896a3;
 
       /* Faded 80s Xerox Poster Palette */
       --pink: #d89bc5;
-      --pink-soft: rgba(216, 155, 197, 0.12);
+      --pink-soft: rgba(216, 155, 197, 0.11);
       --pink-border: rgba(216, 155, 197, 0.42);
 
       --sage: #9ec4b5;
@@ -31,8 +31,8 @@
       --sage-border: rgba(158, 196, 181, 0.42);
 
       --ochre: #d9b675;
-      --ochre-soft: rgba(217, 182, 117, 0.12);
-      --ochre-border: rgba(217, 182, 117, 0.48);
+      --ochre-soft: rgba(217, 182, 117, 0.11);
+      --ochre-border: rgba(217, 182, 117, 0.44);
 
       --radius: 3px;
       --font-main: 'futura-pt', 'Futura PT', 'Futura', 'Jost', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -127,7 +127,7 @@
       outline: none;
     }
     .search-input::placeholder { color: var(--muted); }
-    .search-input:focus { border-color: var(--pink); }
+    .search-input:focus { border-color: var(--text); }
 
     .pill-row {
       display: flex;
@@ -184,7 +184,7 @@
       align-items: center;
     }
 
-    /* Minimalist 3px Cards — Only Border Changes on Must-See Selection */
+    /* Minimalist 3px Cards — Only Card Border Changes on Must-See Selection */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -217,14 +217,13 @@
       color: var(--text);
     }
 
-    /* Rectangular 3px Must-See Button (Outline Only) */
+    /* Borderless Must-See Toggle */
     .star-pill {
       background: transparent;
-      border: 1px solid var(--border-strong);
+      border: none;
       color: var(--muted);
-      padding: 6px 11px;
-      min-height: 32px;
-      border-radius: var(--radius);
+      padding: 4px 2px;
+      min-height: 28px;
       font-size: 0.74rem;
       font-weight: 600;
       letter-spacing: 0.12em;
@@ -235,11 +234,9 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      transition: color 0.15s, border-color 0.15s;
+      transition: color 0.15s;
     }
     .star-pill.active {
-      background: transparent;
-      border-color: var(--ochre);
       color: var(--ochre);
     }
 
@@ -258,7 +255,7 @@
       border: 1px solid var(--pink-border);
     }
     .badge-diy {
-      background: var(--surface-2);
+      background: var(--surface);
       color: var(--muted);
       border: 1px solid var(--border);
     }
@@ -326,12 +323,12 @@
       gap: 7px;
       font-size: 0.86rem;
       font-weight: 500;
-      color: #ffffff;
+      color: var(--pink);
       margin-bottom: 9px;
       letter-spacing: 0.02em;
     }
     .flow-box.overlap-choice .flow-title {
-      color: #ebd8b2;
+      color: var(--ochre);
     }
     .warn-icon {
       width: 16px;
@@ -351,18 +348,18 @@
       gap: 6px;
       padding: 6px 10px;
       border-radius: var(--radius);
-      background: rgba(216, 155, 197, 0.18);
+      background: rgba(216, 155, 197, 0.16);
       border: 1px solid var(--pink-border);
-      color: #ffffff;
+      color: var(--pink);
       font-size: 0.82rem;
       font-weight: 500;
       cursor: pointer;
     }
     .flow-active-pill strong {
-      color: var(--pink);
+      font-weight: 600;
     }
 
-    /* Compact 3px Action Buttons with Soft Tinted Backgrounds */
+    /* Compact 3px Action Buttons: Card-Matching Dark Surface + Muted Grey Border & Text */
     .action-row {
       display: flex;
       flex-wrap: wrap;
@@ -370,9 +367,9 @@
       align-items: center;
     }
     .btn {
-      background: var(--surface-2);
+      background: var(--surface);
       border: 1px solid var(--border);
-      color: var(--text);
+      color: var(--muted);
       padding: 6px 10px;
       min-height: 33px;
       border-radius: var(--radius);
@@ -397,18 +394,13 @@
       border-color: var(--sage);
       color: var(--bg);
     }
-    .btn-subtle-remove {
-      background: transparent;
-      border: 1px solid #ffffff;
-      color: #ffffff;
-    }
     .btn-ochre-remove {
-      background: rgba(217, 182, 117, 0.16);
+      background: rgba(217, 182, 117, 0.15);
       border: 1px solid var(--ochre-border);
       color: var(--ochre);
     }
     .btn-flow {
-      background: rgba(216, 155, 197, 0.18);
+      background: rgba(216, 155, 197, 0.16);
       border: 1px solid var(--pink-border);
       color: var(--pink);
     }
@@ -424,7 +416,7 @@
       font-size: 0.9rem;
       outline: none;
     }
-    .note-input:focus { border-color: var(--sage); }
+    .note-input:focus { border-color: var(--border-strong); }
     .note-input::placeholder { color: var(--muted); font-size: 0.84rem; }
 
     /* Clean Live Timetable Cards */
@@ -475,12 +467,12 @@
       border-radius: var(--radius);
       background: var(--pink-soft);
       border: 1px solid var(--pink-border);
-      color: #ffffff;
+      color: var(--pink);
       font-size: 0.84rem;
       font-weight: 500;
     }
     .tt-flow-note strong {
-      color: var(--pink);
+      font-weight: 600;
     }
     .tt-user-note {
       margin-top: 7px;
@@ -488,7 +480,7 @@
       color: var(--muted);
     }
 
-    /* Sticky Audio Player */
+    /* Sticky Audio Player (Faded 80s Sage Accent) */
     .player-bar {
       position: fixed;
       bottom: 62px;
@@ -1069,7 +1061,6 @@
                 <button class="btn btn-flow" onclick="toggleTransition('${c.pairKey}', '${act.id}')">
                   Übergang um ${c.leaveForStartB} merken
                 </button>
-                <button class="btn btn-subtle-remove" onclick="unmarkAct('${other.id}', '${act.id}')">${other.name} entfernen</button>
               </div>
             </div>
           `;
