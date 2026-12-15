@@ -16,7 +16,7 @@
       --surface: #131316;
       --surface-2: #1a1a1f;
       --border: #2c2c35;
-      --border-strong: #444450;
+      --border-strong: #4a4a57;
       --text: #f3f2ee;
       --text-soft: #dcdad4;
       --muted: #9896a3;
@@ -217,13 +217,14 @@
       color: var(--text);
     }
 
-    /* Borderless Must-See Toggle */
+    /* Prominent Rectangular 3px Button when Unmarked; Borderless when Selected */
     .star-pill {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 4px 2px;
-      min-height: 28px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 6px 11px;
+      min-height: 32px;
+      border-radius: var(--radius);
       font-size: 0.74rem;
       font-weight: 600;
       letter-spacing: 0.12em;
@@ -234,9 +235,11 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      transition: color 0.15s;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
     }
     .star-pill.active {
+      background: transparent;
+      border-color: transparent;
       color: var(--ochre);
     }
 
