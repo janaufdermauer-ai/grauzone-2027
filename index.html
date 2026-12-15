@@ -23,7 +23,7 @@
 
       /* Faded 80s Xerox Poster Palette */
       --pink: #d89bc5;
-      --pink-soft: rgba(216, 155, 197, 0.11);
+      --pink-soft: rgba(216, 155, 197, 0.16);
       --pink-border: rgba(216, 155, 197, 0.42);
 
       --sage: #9ec4b5;
@@ -31,7 +31,7 @@
       --sage-border: rgba(158, 196, 181, 0.42);
 
       --ochre: #d9b675;
-      --ochre-soft: rgba(217, 182, 117, 0.11);
+      --ochre-soft: rgba(217, 182, 117, 0.16);
       --ochre-border: rgba(217, 182, 117, 0.44);
 
       --radius: 3px;
@@ -217,11 +217,11 @@
       color: var(--text);
     }
 
-    /* Borderless Bookmark Toggle — Only the Star is Ochre (Outline -> Filled) */
+    /* Borderless Bookmark Toggle — Unmarked: White Text + Ochre Outline Star; Marked: Ochre Text + Filled Ochre Star */
     .star-pill {
       background: transparent;
       border: none;
-      color: var(--muted);
+      color: var(--text);
       padding: 4px 2px;
       min-height: 28px;
       font-size: 0.74rem;
@@ -237,7 +237,7 @@
       transition: color 0.15s;
     }
     .star-pill.active {
-      color: var(--text);
+      color: var(--ochre);
     }
     .star-icon {
       width: 14px;
@@ -312,17 +312,17 @@
       font-weight: 400;
     }
 
-    /* Faded 80s Pink Transition & Soft Ochre Overlap Box */
+    /* Borderless 0.16 Opacity Transition & Overlap Boxes */
     .flow-box {
       background: var(--pink-soft);
-      border: 1px solid var(--pink-border);
+      border: none;
       border-radius: var(--radius);
       padding: 11px 12px;
       margin: 9px 0 11px;
     }
     .flow-box.overlap-choice {
       background: var(--ochre-soft);
-      border-color: var(--ochre-border);
+      border: none;
     }
     .flow-title {
       display: flex;
@@ -473,7 +473,7 @@
       padding: 7px 10px;
       border-radius: var(--radius);
       background: var(--pink-soft);
-      border: 1px solid var(--pink-border);
+      border: none;
       color: var(--pink);
       font-size: 0.84rem;
       font-weight: 500;
