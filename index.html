@@ -429,6 +429,11 @@
       gap: 5px;
       transition: background 0.15s, color 0.15s, border-color 0.15s;
     }
+    .btn-next {
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+    }
     .btn-play {
       background: var(--sage-soft);
       border-color: var(--sage-border);
@@ -637,6 +642,7 @@
     .player-track {
       font-size: 0.88rem;
       font-weight: 600;
+      color: var(--text);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -735,8 +741,11 @@
       </div>
     </div>
     <div class="player-controls">
-      <button id="playerNextBtn" class="btn" style="display:none;" onclick="nextPreviewTrack()">⏭ Next</button>
-      <button class="btn btn-play playing" onclick="stopAudio()">■ Stop</button>
+      <button id="playerNextBtn" class="btn btn-next" style="display:none;" onclick="nextPreviewTrack()">Next</button>
+      <button class="btn btn-play playing" onclick="stopAudio()">
+        <svg width="8" height="8" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><rect width="10" height="10" rx="1"/></svg>
+        <span>Stop</span>
+      </button>
     </div>
   </div>
 
@@ -1368,7 +1377,7 @@
 
           <div class="card-actions">
             <button class="btn btn-play ${isPlaying ? 'playing' : ''}" onclick="playPreview('${act.id}', '${act.name.replace(/'/g, "\\'")}')">
-              ${isPlaying ? '■ Stop' : '▶ Preview'}
+              ${isPlaying ? 'Stop' : '▶ Preview'}
             </button>
             <a class="btn" href="https://bandcamp.com/search?q=${q}" target="_blank" rel="noopener">Bandcamp ↗</a>
             <a class="btn" href="https://open.spotify.com/search/${q}" target="_blank" rel="noopener">Spotify ↗</a>
