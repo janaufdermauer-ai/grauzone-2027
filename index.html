@@ -23,8 +23,16 @@
 
       /* Faded 80s Xerox Poster Palette */
       --pink: #d89bc5;
+      --pink-soft: rgba(216, 155, 197, 0.12);
+      --pink-border: rgba(216, 155, 197, 0.42);
+
       --sage: #9ec4b5;
+      --sage-soft: rgba(158, 196, 181, 0.12);
+      --sage-border: rgba(158, 196, 181, 0.42);
+
       --ochre: #d9b675;
+      --ochre-soft: rgba(217, 182, 117, 0.12);
+      --ochre-border: rgba(217, 182, 117, 0.48);
 
       --radius: 3px;
       --font-main: 'futura-pt', 'Futura PT', 'Futura', 'Jost', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -119,7 +127,7 @@
       outline: none;
     }
     .search-input::placeholder { color: var(--muted); }
-    .search-input:focus { border-color: var(--text); }
+    .search-input:focus { border-color: var(--pink); }
 
     .pill-row {
       display: flex;
@@ -151,8 +159,8 @@
       border-color: var(--text);
     }
     .pill.loc-active {
-      background: transparent;
-      border-color: var(--sage);
+      background: var(--sage-soft);
+      border-color: var(--sage-border);
       color: var(--sage);
     }
 
@@ -176,7 +184,7 @@
       align-items: center;
     }
 
-    /* Minimalist 3px Cards — Only Border Changes on Selection */
+    /* Minimalist 3px Cards — Only Border Changes on Must-See Selection */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -245,24 +253,24 @@
       font-variant-numeric: tabular-nums;
     }
     .badge-new {
-      background: transparent;
+      background: var(--pink-soft);
       color: var(--pink);
-      border: 1px solid var(--pink);
+      border: 1px solid var(--pink-border);
     }
     .badge-diy {
-      background: transparent;
+      background: var(--surface-2);
       color: var(--muted);
       border: 1px solid var(--border);
     }
     .badge-here {
-      background: transparent;
+      background: var(--sage-soft);
       color: var(--sage);
-      border: 1px solid var(--sage);
+      border: 1px solid var(--sage-border);
     }
     .badge-leave {
-      background: transparent;
+      background: var(--ochre-soft);
       color: var(--ochre);
-      border: 1px solid var(--ochre);
+      border: 1px solid var(--ochre-border);
     }
 
     .slot-info {
@@ -300,17 +308,17 @@
       font-weight: 400;
     }
 
-    /* High-Contrast Transition & Overlap Box */
+    /* Faded 80s Pink Transition & Soft Ochre Overlap Box */
     .flow-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border-strong);
+      background: var(--pink-soft);
+      border: 1px solid var(--pink-border);
       border-radius: var(--radius);
       padding: 11px 12px;
       margin: 9px 0 11px;
     }
     .flow-box.overlap-choice {
-      background: var(--surface-2);
-      border-color: var(--ochre);
+      background: var(--ochre-soft);
+      border-color: var(--ochre-border);
     }
     .flow-title {
       display: flex;
@@ -321,6 +329,9 @@
       color: #ffffff;
       margin-bottom: 9px;
       letter-spacing: 0.02em;
+    }
+    .flow-box.overlap-choice .flow-title {
+      color: #ebd8b2;
     }
     .warn-icon {
       width: 16px;
@@ -340,8 +351,8 @@
       gap: 6px;
       padding: 6px 10px;
       border-radius: var(--radius);
-      background: transparent;
-      border: 1px solid var(--pink);
+      background: rgba(216, 155, 197, 0.18);
+      border: 1px solid var(--pink-border);
       color: #ffffff;
       font-size: 0.82rem;
       font-weight: 500;
@@ -351,7 +362,7 @@
       color: var(--pink);
     }
 
-    /* Compact 3px Action Buttons */
+    /* Compact 3px Action Buttons with Soft Tinted Backgrounds */
     .action-row {
       display: flex;
       flex-wrap: wrap;
@@ -377,8 +388,8 @@
       transition: background 0.15s, color 0.15s, border-color 0.15s;
     }
     .btn-play {
-      background: transparent;
-      border-color: var(--sage);
+      background: var(--sage-soft);
+      border-color: var(--sage-border);
       color: var(--sage);
     }
     .btn-play.playing {
@@ -392,13 +403,13 @@
       color: #ffffff;
     }
     .btn-ochre-remove {
-      background: transparent;
-      border: 1px solid var(--ochre);
+      background: rgba(217, 182, 117, 0.16);
+      border: 1px solid var(--ochre-border);
       color: var(--ochre);
     }
     .btn-flow {
-      background: transparent;
-      border-color: var(--pink);
+      background: rgba(216, 155, 197, 0.18);
+      border: 1px solid var(--pink-border);
       color: var(--pink);
     }
 
@@ -462,8 +473,8 @@
       margin-top: 8px;
       padding: 7px 10px;
       border-radius: var(--radius);
-      background: var(--surface-2);
-      border: 1px solid var(--pink);
+      background: var(--pink-soft);
+      border: 1px solid var(--pink-border);
       color: #ffffff;
       font-size: 0.84rem;
       font-weight: 500;
@@ -484,7 +495,7 @@
       left: 0;
       right: 0;
       background: #141418;
-      border-top: 1px solid var(--sage);
+      border-top: 1px solid var(--sage-border);
       padding: 9px 14px;
       display: none;
       align-items: center;
