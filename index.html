@@ -16,22 +16,15 @@
       --surface: #131316;
       --surface-2: #1b1b20;
       --border: #2b2b33;
-      --border-strong: #43434f;
-      --text: #f2f0ec;
-      --muted: #9a98a3;
+      --border-strong: #464652;
+      --text: #ffffff;
+      --text-soft: #e2e0dc;
+      --muted: #9c9aa6;
 
       /* Faded 80s Xerox Poster Palette */
       --pink: #d89bc5;
-      --pink-soft: rgba(216, 155, 197, 0.12);
-      --pink-border: rgba(216, 155, 197, 0.42);
-
       --sage: #9ec4b5;
-      --sage-soft: rgba(158, 196, 181, 0.12);
-      --sage-border: rgba(158, 196, 181, 0.42);
-
       --ochre: #d9b675;
-      --ochre-soft: rgba(217, 182, 117, 0.12);
-      --ochre-border: rgba(217, 182, 117, 0.48);
 
       --radius: 3px;
       --font-main: 'futura-pt', 'Futura PT', 'Futura', 'Jost', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -126,7 +119,7 @@
       outline: none;
     }
     .search-input::placeholder { color: var(--muted); }
-    .search-input:focus { border-color: var(--pink); }
+    .search-input:focus { border-color: var(--text); }
 
     .pill-row {
       display: flex;
@@ -158,8 +151,8 @@
       border-color: var(--text);
     }
     .pill.loc-active {
-      background: var(--sage-soft);
-      border-color: var(--sage-border);
+      background: transparent;
+      border-color: var(--sage);
       color: var(--sage);
     }
 
@@ -183,18 +176,18 @@
       align-items: center;
     }
 
-    /* Minimalist 3px Cards */
+    /* Minimalist 3px Cards — Only Border Changes on Selection */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 14px 15px;
       margin-bottom: 10px;
-      transition: border-color 0.2s, background 0.2s;
+      transition: border-color 0.2s;
     }
     .card.status-must {
-      border-color: var(--ochre-border);
-      background: linear-gradient(180deg, rgba(217, 182, 117, 0.06) 0%, var(--surface) 100%);
+      border-color: var(--ochre);
+      background: var(--surface);
     }
 
     .card-top-row {
@@ -213,12 +206,13 @@
       align-items: center;
       gap: 7px;
       flex-wrap: wrap;
+      color: var(--text);
     }
 
-    /* Rectangular 3px Must-See Button (Faded Ochre Accent) */
+    /* Rectangular 3px Must-See Button (Outline Only) */
     .star-pill {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
+      background: transparent;
+      border: 1px solid var(--border-strong);
       color: var(--muted);
       padding: 6px 11px;
       min-height: 32px;
@@ -233,12 +227,12 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      transition: background 0.15s, color 0.15s, border-color 0.15s;
+      transition: color 0.15s, border-color 0.15s;
     }
     .star-pill.active {
-      background: var(--ochre);
+      background: transparent;
       border-color: var(--ochre);
-      color: var(--bg);
+      color: var(--ochre);
     }
 
     .badge {
@@ -251,24 +245,24 @@
       font-variant-numeric: tabular-nums;
     }
     .badge-new {
-      background: var(--pink-soft);
+      background: transparent;
       color: var(--pink);
-      border: 1px solid var(--pink-border);
+      border: 1px solid var(--pink);
     }
     .badge-diy {
-      background: var(--surface-2);
+      background: transparent;
       color: var(--muted);
       border: 1px solid var(--border);
     }
     .badge-here {
-      background: var(--sage-soft);
+      background: transparent;
       color: var(--sage);
-      border: 1px solid var(--sage-border);
+      border: 1px solid var(--sage);
     }
     .badge-leave {
-      background: var(--ochre-soft);
+      background: transparent;
       color: var(--ochre);
-      border: 1px solid var(--ochre-border);
+      border: 1px solid var(--ochre);
     }
 
     .slot-info {
@@ -301,37 +295,43 @@
     .vibe {
       font-size: 0.92rem;
       line-height: 1.5;
-      color: #d6d4d0;
+      color: var(--text-soft);
       margin: 0 0 11px 0;
       font-weight: 400;
     }
 
-    /* Faded 80s Pink Transition & Ochre Overlap Box */
+    /* High-Contrast Transition & Overlap Box */
     .flow-box {
-      background: var(--pink-soft);
-      border: 1px solid var(--pink-border);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
       border-radius: var(--radius);
-      padding: 10px 12px;
-      margin: 8px 0 11px;
+      padding: 11px 12px;
+      margin: 9px 0 11px;
     }
     .flow-box.overlap-choice {
-      background: var(--ochre-soft);
-      border-color: var(--ochre-border);
+      background: var(--surface-2);
+      border-color: var(--ochre);
     }
     .flow-title {
-      font-size: 0.84rem;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.86rem;
       font-weight: 500;
-      color: #ebd0e3;
-      margin-bottom: 8px;
+      color: #ffffff;
+      margin-bottom: 9px;
       letter-spacing: 0.02em;
     }
-    .flow-box.overlap-choice .flow-title {
-      color: #ebd8b2;
+    .warn-icon {
+      width: 16px;
+      height: 16px;
+      color: var(--ochre);
+      flex-shrink: 0;
     }
     .flow-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
+      gap: 8px;
       align-items: center;
     }
     .flow-active-pill {
@@ -340,9 +340,9 @@
       gap: 6px;
       padding: 6px 10px;
       border-radius: var(--radius);
-      background: rgba(216, 155, 197, 0.18);
-      border: 1px solid var(--pink-border);
-      color: var(--text);
+      background: transparent;
+      border: 1px solid var(--pink);
+      color: #ffffff;
       font-size: 0.82rem;
       font-weight: 500;
       cursor: pointer;
@@ -377,8 +377,8 @@
       transition: background 0.15s, color 0.15s, border-color 0.15s;
     }
     .btn-play {
-      background: var(--sage-soft);
-      border-color: var(--sage-border);
+      background: transparent;
+      border-color: var(--sage);
       color: var(--sage);
     }
     .btn-play.playing {
@@ -388,12 +388,17 @@
     }
     .btn-subtle-remove {
       background: transparent;
-      border: 1px solid var(--border-strong);
-      color: var(--muted);
+      border: 1px solid #ffffff;
+      color: #ffffff;
+    }
+    .btn-ochre-remove {
+      background: transparent;
+      border: 1px solid var(--ochre);
+      color: var(--ochre);
     }
     .btn-flow {
-      background: rgba(216, 155, 197, 0.18);
-      border-color: var(--pink-border);
+      background: transparent;
+      border-color: var(--pink);
       color: var(--pink);
     }
 
@@ -457,9 +462,9 @@
       margin-top: 8px;
       padding: 7px 10px;
       border-radius: var(--radius);
-      background: var(--pink-soft);
-      border: 1px solid var(--pink-border);
-      color: #ebd0e3;
+      background: var(--surface-2);
+      border: 1px solid var(--pink);
+      color: #ffffff;
       font-size: 0.84rem;
       font-weight: 500;
     }
@@ -472,14 +477,14 @@
       color: var(--muted);
     }
 
-    /* Sticky Audio Player (Faded 80s Sage Accent) */
+    /* Sticky Audio Player */
     .player-bar {
       position: fixed;
       bottom: 62px;
       left: 0;
       right: 0;
       background: #141418;
-      border-top: 1px solid var(--sage-border);
+      border-top: 1px solid var(--sage);
       padding: 9px 14px;
       display: none;
       align-items: center;
@@ -627,6 +632,14 @@
     const BASE_ARRIVE_MINS = 10;
     const LOCKER_MINS = 5;
     const JACKET_HANG_MINS = 2;
+
+    const WARN_CIRCLE_SVG = `
+      <svg class="warn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9.5"></circle>
+        <line x1="12" y1="7.5" x2="12" y2="12.5"></line>
+        <circle cx="12" cy="16" r="0.7" fill="currentColor" stroke="none"></circle>
+      </svg>
+    `;
 
     let data = null;
     let currentTab = 'discover';
@@ -1015,10 +1028,16 @@
       const isPlaying = playingActId === act.id;
       const q = encodeURIComponent(act.name);
 
-      const myFlows = allTransitions.filter(c => c.a.id === act.id);
+      // Easy transitions appear on the earlier concert (c.a); simultaneous overlaps appear on BOTH concerts (c.a and c.b)
+      const myFlows = allTransitions.filter(c => {
+        if (c.a.id === act.id) return true;
+        if (c.b.id === act.id && !c.isEasyTransition) return true;
+        return false;
+      });
 
       const flowHtml = myFlows.map(c => {
-        const other = c.b;
+        const isFirst = c.a.id === act.id;
+        const other = isFirst ? c.b : c.a;
 
         if (c.isEasyTransition) {
           if (c.transitionPlanned) {
@@ -1047,9 +1066,12 @@
 
         return `
           <div class="flow-box overlap-choice">
-            <div class="flow-title">Zeitgleich mit ${other.name} (${other.slot.time} @ ${venueName(other.slot.venue)})</div>
+            <div class="flow-title">
+              ${WARN_CIRCLE_SVG}
+              <span>Zeitgleich mit ${other.name} (${other.slot.time} @ ${venueName(other.slot.venue)})</span>
+            </div>
             <div class="flow-actions">
-              <button class="btn btn-subtle-remove" onclick="unmarkAct('${other.id}', '${act.id}')">${other.name} aus Plan nehmen</button>
+              <button class="btn btn-ochre-remove" onclick="unmarkAct('${other.id}', '${act.id}')">${other.name} aus Plan nehmen</button>
             </div>
           </div>
         `;
